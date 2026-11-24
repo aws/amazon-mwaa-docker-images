@@ -127,6 +127,35 @@ def test_repeated_key_keeps_last_value_and_warns_once(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "earlier",
+    ['""', '"a\\tb"', '"\\u00e9"', "5", "null"],
+)
+def test_repeated_key_checks_only_the_last_value(tmp_path: Path, earlier: str) -> None:
+    """A repeated key is checked and used by its last value only, as MWAA does."""
+    text = '{"AIRFLOW__CORE__X": ' + earlier + ', "AIRFLOW__CORE__X": "ok"}'
+    line, warnings = read_airflow_config(write_json_text(tmp_path, text))
+    assert json.loads(line) == {"AIRFLOW__CORE__X": "ok"}
+    assert warnings == [
+        "AIRFLOW__CORE__X appears more than once in --airflow-config; using the last value."
+    ]
+
+
+def test_repeated_key_with_invalid_last_value_is_rejected(tmp_path: Path) -> None:
+    """When the last value of a repeated key is invalid, the file is rejected."""
+    assert error_for(tmp_path, '{"AIRFLOW__CORE__X": "ok", "AIRFLOW__CORE__X": ""}') == (
+        "value of AIRFLOW__CORE__X must be 1 to 65536 printable ASCII characters, as MWAA requires"
+    )
+
+
+def test_invalid_key_is_rejected_even_when_repeated(tmp_path: Path) -> None:
+    """An invalid key is rejected during the key check, even when repeated."""
+    assert error_for(tmp_path, '{"core.x": "1", "core.x": "2"}') == (
+        f"key {json.dumps('core.x')} isn't an Airflow environment variable name, for example "
+        "AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT. See the README for converting MWAA's format."
+    )
+
+
 def test_missing_file(tmp_path: Path) -> None:
     """A path that doesn't exist is reported with the path."""
     path = str(tmp_path / "missing.json")
