@@ -1,11 +1,10 @@
 #!/bin/bash
 set -e
 
-COMMAND=$1
-
-# The test-command flags below set these. Ignore values inherited from the caller's shell.
+# The flags below set these. Ignore values inherited from the caller's shell.
 unset MWAA_TEST_DAGS_PATH MWAA_TEST_PLUGINS_PATH MWAA_TEST_REQUIREMENTS_DIR \
-    MWAA_TEST_REQUIREMENTS_FILE MWAA_TEST_STARTUP_SCRIPT_PATH MWAA_TEST_REPORT_PATH
+    MWAA_TEST_REQUIREMENTS_FILE MWAA_TEST_STARTUP_SCRIPT_PATH MWAA_TEST_REPORT_PATH \
+    MWAA_AIRFLOW_CONFIGS
 
 # Exit code for invalid command-line usage (EX_USAGE in sysexits.h).
 EX_USAGE=64
@@ -13,9 +12,11 @@ EX_USAGE=64
 usage_error() {
     echo "ERROR: $1" >&2
     echo "Usage:" >&2
-    echo "  ./run.sh test-dags [--dags <dir>] [--plugins <dir or plugins.zip>] [--requirements <file>] [--startup-script <file>] [--report <file>]" >&2
-    echo "  ./run.sh test-requirements [--requirements <file>]" >&2
-    echo "  ./run.sh test-startup-script [--startup-script <file>]" >&2
+    echo "  ./run.sh [--airflow-config <file>]" >&2
+    echo "  ./run.sh test-dags [--dags <dir>] [--plugins <dir or plugins.zip>] [--requirements <file>] [--startup-script <file>] [--report <file>] [--airflow-config <file>]" >&2
+    echo "  ./run.sh test-requirements [--requirements <file>] [--airflow-config <file>]" >&2
+    echo "  ./run.sh test-startup-script [--startup-script <file>] [--airflow-config <file>]" >&2
+    echo "  ./run.sh package-requirements" >&2
     exit "$EX_USAGE"
 }
 
@@ -98,11 +99,31 @@ is_test_command() {
     [ "$1" == "test-dags" ] || [ "$1" == "test-requirements" ] || [ "$1" == "test-startup-script" ]
 }
 
-# Input flags of the test commands. Each one sets a variable that
-# docker-compose-test-commands.yaml maps to a read-only volume. Unset variables fall
-# back to this folder's dags/, plugins/, requirements/ and startup/, as before.
-if is_test_command "$COMMAND"; then
-    shift
+# The first argument is the command. Without one, or when it's a flag, run.sh starts the
+# full local stack. Any other argument would be ignored, so it's an error.
+case "${1:-}" in
+    --*)
+        COMMAND=""
+        ;;
+    "" | test-dags | test-requirements | test-startup-script)
+        COMMAND=${1:-}
+        [ $# -eq 0 ] || shift
+        ;;
+    package-requirements)
+        COMMAND=$1
+        shift
+        [ $# -eq 0 ] || usage_error "package-requirements takes no options: $1"
+        ;;
+    *)
+        usage_error "Unknown command: $1"
+        ;;
+esac
+
+# Flags of the full local stack and the test commands. Each input flag of the test commands
+# sets a variable that docker-compose-test-commands.yaml maps to a read-only volume. Unset
+# variables fall back to this folder's dags/, plugins/, requirements/ and startup/, as before.
+airflow_config_file=""
+if [ -z "$COMMAND" ] || is_test_command "$COMMAND"; then
     while [ $# -gt 0 ]; do
         case "$1" in
             --*=*) usage_error "Put a space between the option and its value: ${1%%=*} <value>" ;;
@@ -142,8 +163,13 @@ if is_test_command "$COMMAND"; then
                 [ -d "$(dirname "$2")" ] || usage_error "--report folder does not exist: $(dirname "$2")"
                 MWAA_TEST_REPORT_PATH=$(absolute_path "$2")
                 ;;
+            "test-dags --airflow-config" | "test-requirements --airflow-config" | \
+                "test-startup-script --airflow-config" | " --airflow-config")
+                [ -n "$2" ] || usage_error "--airflow-config needs a file."
+                airflow_config_file=$2
+                ;;
             *)
-                usage_error "Unknown option for $COMMAND: $1"
+                usage_error "Unknown option${COMMAND:+ for $COMMAND}: $1"
                 ;;
         esac
         shift 2
@@ -155,6 +181,15 @@ if is_test_command "$COMMAND"; then
         require_new_report "$MWAA_TEST_REPORT_PATH"
     fi
 fi
+
+# Airflow configuration options for the containers, in the format of
+# MWAA__CORE__CUSTOM_AIRFLOW_CONFIGS. read_airflow_config.py checks the file on the host
+# and prints it as one line for .env, so the file is never mounted.
+MWAA_AIRFLOW_CONFIGS="{}"
+if [ -n "$airflow_config_file" ]; then
+    MWAA_AIRFLOW_CONFIGS=$(python3 read_airflow_config.py "$airflow_config_file") || exit "$EX_USAGE"
+fi
+export MWAA_AIRFLOW_CONFIGS
 
 # Check if 'podman' or 'finch' is available, otherwise use 'docker'
 if command -v finch &> /dev/null; then
@@ -457,6 +492,7 @@ write_compose_env_file \
     AWS_SECRET_ACCESS_KEY \
     AWS_SESSION_TOKEN \
     FERNET_KEY \
+    MWAA_AIRFLOW_CONFIGS \
     MWAA_TEST_DAGS_PATH \
     MWAA_TEST_PLUGINS_PATH \
     MWAA_TEST_REPORT_PATH \
