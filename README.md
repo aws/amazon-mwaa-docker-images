@@ -38,6 +38,8 @@ python3 create_venvs.py --target <development | production> --version 3.0.6
 
    By default this runs fully locally (no AWS account needed): it builds the images, starts the containers, and writes logs inside the container at `/usr/local/airflow/logs/`. The web server is at `http://localhost:8080`.
 
+   To apply an Amazon MWAA environment's Airflow configuration options, run `./run.sh --airflow-config <file>`. See [Airflow configuration options](#airflow-configuration-options) for the format. The only other first words `run.sh` accepts are the commands under [Extra commands](#extra-commands). Anything else, for example `./run.sh webserver`, exits 64.
+
    To build an image for a different architecture than your host's, set `PLATFORM` to `linux/amd64` or `linux/arm64`, for example `PLATFORM=linux/amd64 ./build.sh docker` on an Apple Silicon host. `run.sh` passes `PLATFORM` to the build and to `test-dags`, `test-requirements`, `test-startup-script` and `package-requirements`, for example `PLATFORM=linux/amd64 ./run.sh test-requirements`. The full local stack always runs on the host's architecture, so `run.sh` rejects `PLATFORM` for other commands. Without `PLATFORM`, images are built and run for the host's architecture. A cross-architecture build needs emulation (Docker Desktop includes it) and is several times slower.
 
    `run.sh` also writes the values its compose files read, including the AWS credentials and the Fernet key, to a `.env` file in the version directory, because `finch compose` runs inside the Finch virtual machine and doesn't see your shell's variables. The file is ignored by Git, readable only by you, and rewritten on every run, replacing any `.env` you keep there. Any `compose` command you run in that directory also uses it. With Finch on Apple Silicon, an amd64 build needs Rosetta: set `rosetta: true` in `~/.finch/finch.yaml` and recreate the virtual machine with `finch vm stop && finch vm remove && finch vm init`. Under Finch's default QEMU emulation, the Airflow 3.3.1 build fails in `002-install-duckdb-extensions.sh` with exit code 139. With Finch, `test-dags`, `test-requirements` and `test-startup-script` need Finch 1.19.0 or later. Earlier versions can bundle a `finch compose` without the `--abort-on-container-exit` and `--force-recreate` options these commands use; check your version with `finch version`.
@@ -250,9 +252,9 @@ A cross-architecture build needs emulation (Docker Desktop includes it) and is s
 ### Commands
 
 ```bash
-./run.sh test-requirements [--requirements <file>]
-./run.sh test-startup-script [--startup-script <file>]
-./run.sh test-dags [--dags <dir>] [--plugins <dir or plugins.zip>] [--requirements <file>] [--startup-script <file>] [--report <file>]
+./run.sh test-requirements [--requirements <file>] [--airflow-config <file>]
+./run.sh test-startup-script [--startup-script <file>] [--airflow-config <file>]
+./run.sh test-dags [--dags <dir>] [--plugins <dir or plugins.zip>] [--requirements <file>] [--startup-script <file>] [--report <file>] [--airflow-config <file>]
 ```
 
 Without flags, each command uses this version folder's `dags/`, `plugins/`, `requirements/requirements.txt` and `startup/startup.sh`. Paths may be relative to the current folder. Inputs are mounted read-only.
@@ -260,6 +262,7 @@ Without flags, each command uses this version folder's `dags/`, `plugins/`, `req
 - `--requirements` mounts the file's folder, so `-r` and `-c` lines that name files next to it keep working.
 - `--plugins` takes a folder or a `plugins.zip`. A zip is unzipped into the plugins folder, as MWAA does.
 - `--report` sets where the JSON report is written. It must be a new file: if anything already exists at that path, `run.sh` exits 64, so it never overwrites a file. The default is a new `./validation-report-YYYYMMDD-HHMMSS.json` in the current folder. The report is readable only by you, and if the check stops before writing it, the empty file is removed.
+- `--airflow-config` applies an environment's Airflow configuration options. See [Airflow configuration options](#airflow-configuration-options).
 - Each run starts a fresh container, so packages and plugins from an earlier run don't carry over.
 - With Finch, every path you pass must be in your home folder or in a folder listed under `additional_directories` in `~/.finch/finch.yaml`, because Finch shares only those folders with its virtual machine. A path anywhere else, including `/tmp` and `mktemp -d` folders, would be mounted as an empty folder, so `run.sh` exits 64 instead. Symlinks are resolved before the check. To use another folder, add it to `additional_directories` and run `finch vm stop && finch vm start`.
 
@@ -275,6 +278,33 @@ Two time limits keep a run from hanging. Starting Airflow and loading the plugin
 
 To see a report with problems in it, run the sample files in this repository from a version folder: `./run.sh test-dags --dags ../../../tests/fixtures/dag_validation/dags --plugins ../../../tests/fixtures/dag_validation/plugins`. It exits 1 and reports each problem.
 
+### Airflow configuration options
+
+`--airflow-config <file>` works with `./run.sh` (the full local stack), `test-dags`, `test-requirements` and `test-startup-script`. The file is a JSON object of Airflow environment variable names and string values, the format the image reads from `MWAA__CORE__CUSTOM_AIRFLOW_CONFIGS`:
+
+```json
+{
+  "AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT": "60",
+  "AIRFLOW__CORE__DAG_DISCOVERY_SAFE_MODE": "False"
+}
+```
+
+To create the file from an environment's options:
+
+```bash
+aws mwaa get-environment --name <env> --query Environment.AirflowConfigurationOptions --output json \
+  | jq 'with_entries(.key |= (split(".") | "AIRFLOW__" + (.[0] | ascii_upcase) + "__" + (.[1] | ascii_upcase)))' \
+  > airflow-config.json
+```
+
+This makes the same names Amazon MWAA does. MWAA uses only the first two dot-separated parts of a key, so `celery.worker_autoscale` becomes `AIRFLOW__CELERY__WORKER_AUTOSCALE` and `a.b.c` becomes `AIRFLOW__A__B`.
+
+- `run.sh` checks the file before the build and exits 64 if it isn't a JSON object, a key isn't an `AIRFLOW__` name in capital letters, or a value isn't a string of 1 to 65536 printable ASCII characters (MWAA's rule). Messages name the key, never the value.
+- If a key appears more than once, the last value is used and `run.sh` prints a warning.
+- Settings that MWAA manages still win, for example the DAGs folder, the executor and the database.
+- Without the flag, the containers get no configuration options, as before.
+- The values are written to `.env` with the other values `run.sh` passes to compose.
+
 ### Exit codes
 
 | Code | Meaning |
@@ -282,7 +312,7 @@ To see a report with problems in it, run the sample files in this repository fro
 | 0 | Requirements installed (or there are none), every plugin loaded and every DAG file parsed. Warnings don't change the code. |
 | 1 | At least one DAG import error or plugin import error, or the check couldn't finish (see `error` in the report). |
 | 2 | The requirements failed to install. DAGs aren't parsed. |
-| 64 | `run.sh` got an unknown flag, a path that doesn't exist, a `--report` path that already exists, or, with Finch, a path in a folder Finch doesn't share. Nothing ran. |
+| 64 | `run.sh` got an unknown command or flag, a path that doesn't exist, a `--report` path that already exists, an invalid `--airflow-config` file, or, with Finch, a path in a folder Finch doesn't share. Nothing ran. |
 
 `test-requirements` returns 0 or 2. `test-startup-script` returns 0 unless the script times out or its environment variables can't be read.
 
@@ -332,7 +362,7 @@ To see a report with problems in it, run the sample files in this repository fro
 - Import-time warnings from modules that were imported before parsing started, for example helpers that a plugin imports.
 - Errors from commands in a startup script. MWAA doesn't treat them as fatal, so `test-startup-script` still returns 0. Read its output.
 - On Airflow 3.2 and later, warnings raised in a DAG file before it fails to import aren't reported, because Airflow's importer drops them.
-- Airflow configuration overrides from your environment aren't applied. The check uses this image's defaults, for example for `dag_discovery_safe_mode` and `dagbag_import_timeout`.
+- Airflow configuration options from your environment, unless you pass them with `--airflow-config`. Without it, the check uses this image's defaults, for example for `dag_discovery_safe_mode` and `dagbag_import_timeout`.
 - Code that calls AWS during the check. The test commands run without AWS credentials: the test containers don't get the credentials from `run.sh`, and boto3 and the AWS CLI don't use the host's instance role, because `AWS_EC2_METADATA_DISABLED` is set. DAG and plugin code also gets no `AWS_*` variables other than the region, even ones a startup script sets. So a DAG file or plugin that calls AWS while it's imported gets an import error, for example `NoCredentialsError`, where on MWAA it would use the execution role. A startup script that calls AWS, for example to get a CodeArtifact token for `requirements.txt`, fails the same way. Code that calls the instance metadata service directly over HTTP isn't blocked.
 - Files the container can't read. It runs as uid 1000, so DAG and plugin files must be readable by that user.
 
