@@ -38,7 +38,7 @@ python3 create_venvs.py --target <development | production> --version 3.0.6
 
    By default this runs fully locally (no AWS account needed): it builds the images, starts the containers, and writes logs inside the container at `/usr/local/airflow/logs/`. The web server is at `http://localhost:8080`.
 
-   To apply an Amazon MWAA environment's Airflow configuration options, run `./run.sh --airflow-config <file>`. See [Airflow configuration options](#airflow-configuration-options) for the format. The only other first words `run.sh` accepts are the commands under [Extra commands](#extra-commands). Anything else, for example `./run.sh webserver`, exits 64.
+   To apply an Amazon MWAA environment's Airflow configuration options, run `./run.sh --airflow-config <file>`. See [Airflow configuration options](#airflow-configuration-options) for the format. The only other first words `run.sh` accepts are `test-dags`, `test-requirements`, `test-startup-script` and `package-requirements`. Anything else, for example `./run.sh webserver`, exits 64.
 
    To build an image for a different architecture than your host's, set `PLATFORM` to `linux/amd64` or `linux/arm64`, for example `PLATFORM=linux/amd64 ./build.sh docker` on an Apple Silicon host. `run.sh` passes `PLATFORM` to the build and to `test-dags`, `test-requirements`, `test-startup-script` and `package-requirements`, for example `PLATFORM=linux/amd64 ./run.sh test-requirements`. The full local stack always runs on the host's architecture, so `run.sh` rejects `PLATFORM` for other commands. Without `PLATFORM`, images are built and run for the host's architecture. A cross-architecture build needs emulation (Docker Desktop includes it) and is several times slower.
 
@@ -264,7 +264,7 @@ Without flags, each command uses this version folder's `dags/`, `plugins/`, `req
 - `--report` sets where the JSON report is written. It must be a new file: if anything already exists at that path, `run.sh` exits 64, so it never overwrites a file. The default is a new `./validation-report-YYYYMMDD-HHMMSS.json` in the current folder. The report is readable only by you, and if the check stops before writing it, the empty file is removed.
 - `--airflow-config` applies an environment's Airflow configuration options. See [Airflow configuration options](#airflow-configuration-options).
 - Each run starts a fresh container, so packages and plugins from an earlier run don't carry over.
-- With Finch, every path you pass must be in your home folder or in a folder listed under `additional_directories` in `~/.finch/finch.yaml`, because Finch shares only those folders with its virtual machine. A path anywhere else, including `/tmp` and `mktemp -d` folders, would be mounted as an empty folder, so `run.sh` exits 64 instead. Symlinks are resolved before the check. To use another folder, add it to `additional_directories` and run `finch vm stop && finch vm start`.
+- With Finch, every path you pass, except the `--airflow-config` file, must be in your home folder or in a folder listed under `additional_directories` in `~/.finch/finch.yaml`, because Finch shares only those folders with its virtual machine. A path anywhere else, including `/tmp` and `mktemp -d` folders, would be mounted as an empty folder, so `run.sh` exits 64 instead. Symlinks are resolved before the check. To use another folder, add it to `additional_directories` and run `finch vm stop && finch vm start`.
 
 `test-dags` does the following without starting Airflow or a database:
 
@@ -293,7 +293,7 @@ To create the file from an environment's options:
 
 ```bash
 aws mwaa get-environment --name <env> --query Environment.AirflowConfigurationOptions --output json \
-  | jq 'with_entries(.key |= (split(".") | "AIRFLOW__" + (.[0] | ascii_upcase) + "__" + (.[1] | ascii_upcase)))' \
+  | jq '(. // {}) | with_entries(.key |= (split(".") | "AIRFLOW__" + (.[0] | ascii_upcase) + "__" + (.[1] | ascii_upcase)))' \
   > airflow-config.json
 ```
 
@@ -303,7 +303,8 @@ This makes the same names Amazon MWAA does. MWAA uses only the first two dot-sep
 - If a key appears more than once, the last value is used and `run.sh` prints a warning.
 - Settings that MWAA manages still win, for example the DAGs folder, the executor and the database.
 - Without the flag, the containers get no configuration options, as before.
-- The values are written to `.env` with the other values `run.sh` passes to compose.
+- `run.sh` reads the file on the host, so it can be anywhere, also with Finch. The values are written to `.env` with the other values `run.sh` passes to compose.
+- With Podman, `--airflow-config` needs podman-compose 1.2.0 or later. Earlier versions read `.env` in place of the values `run.sh` exports, and they change `\` and `${...}` in values.
 
 ### Exit codes
 

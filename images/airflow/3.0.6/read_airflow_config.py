@@ -95,8 +95,12 @@ def read_airflow_config(path: str) -> Tuple[str, List[str]]:
     try:
         parsed = json.loads(text, object_pairs_hook=_JsonObject)
     except json.JSONDecodeError as error:
-        # Python's message can quote a character from the file after ": ". Drop it.
+        # Python's message can quote a character from the file after ": ", and some
+        # messages end in " at". Drop the quoted text so no value leaks, and drop the
+        # trailing " at" so the line below does not read "at at".
         reason = error.msg.split(": ", 1)[0]
+        if reason.endswith(" at"):
+            reason = reason[: -len(" at")]
         raise AirflowConfigError(
             f"--airflow-config is not valid JSON: {reason} at line {error.lineno} "
             f"column {error.colno}"

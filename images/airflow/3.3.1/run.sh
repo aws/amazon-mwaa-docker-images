@@ -127,6 +127,8 @@ if [ -z "$COMMAND" ] || is_test_command "$COMMAND"; then
     while [ $# -gt 0 ]; do
         case "$1" in
             --*=*) usage_error "Put a space between the option and its value: ${1%%=*} <value>" ;;
+            --*) ;;
+            *) usage_error "Unexpected argument: $1. Put the command first, then its options." ;;
         esac
         [ $# -ge 2 ] || usage_error "$1 needs a value."
         case "$COMMAND $1" in
