@@ -72,6 +72,18 @@ def test_special_characters_round_trip_on_one_line(tmp_path: Path) -> None:
     assert json.loads(line) == config
 
 
+@pytest.mark.parametrize(
+    "value",
+    ["'", "''", "'start", "end'", "\\'", "\\\\'", "'\\", "\\u0027", "a\\'b'c\\"],
+)
+def test_single_quotes_become_unicode_escapes(tmp_path: Path, value: str) -> None:
+    """Every ' becomes \\u0027, also next to a backslash, and json.loads gives the value back."""
+    line, _ = read_airflow_config(write_json_text(tmp_path, json.dumps({"AIRFLOW__CORE__X": value})))
+    assert "'" not in line
+    assert line.count("\\u0027") == value.count("'") + value.count("\\u0027")
+    assert json.loads(line) == {"AIRFLOW__CORE__X": value}
+
+
 def test_output_is_compact_json(tmp_path: Path) -> None:
     """The line has no spaces outside values."""
     path = write_json_text(tmp_path, '{\n  "AIRFLOW__CORE__A": "1",\n  "AIRFLOW__CORE__B": "x y"\n}\n')
