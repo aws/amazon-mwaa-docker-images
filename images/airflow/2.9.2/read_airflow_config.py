@@ -108,29 +108,21 @@ def read_airflow_config(path: str) -> Tuple[str, List[str]]:
     if not isinstance(parsed, _JsonObject):
         raise AirflowConfigError("--airflow-config must be a JSON object")
 
+    # MWAA keeps the last value of a repeated key and validates only that one. So every
+    # key is checked, in file order, but only the last value of each key is checked and used.
+    last_index = {key: index for index, (key, _value) in enumerate(parsed.pairs)}
+    config: Dict[str, str] = {}
     warned: Set[str] = set()
     warnings: List[str] = []
-    # MWAA keeps the last value of a repeated key and validates only that one, so check
-    # and use only each key's last value, never an earlier one. The key of every pair is
-    # still checked, and the config keeps each key at the position it first appears.
-    last_index: Dict[str, int] = {}
-    for index, (key, _value) in enumerate(parsed.pairs):
-        last_index[key] = index
-    order: List[str] = []
-    checked: Dict[str, str] = {}
     for index, (key, value) in enumerate(parsed.pairs):
         _check_key(key)
-        if key in order:
-            if key not in warned:
-                warned.add(key)
-                warnings.append(
-                    f"{key} appears more than once in --airflow-config; using the last value."
-                )
-        else:
-            order.append(key)
         if index == last_index[key]:
-            checked[key] = _check_value(key, value)
-    config: Dict[str, str] = {key: checked[key] for key in order}
+            config[key] = _check_value(key, value)
+        elif key not in warned:
+            warned.add(key)
+            warnings.append(
+                f"{key} appears more than once in --airflow-config; using the last value."
+            )
 
     line = json.dumps(config, separators=(",", ":"), ensure_ascii=True)
     # .env holds the line in single quotes. A ' can only be inside a JSON string, where

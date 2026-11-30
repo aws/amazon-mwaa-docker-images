@@ -168,6 +168,13 @@ def test_invalid_key_is_rejected_even_when_repeated(tmp_path: Path) -> None:
     )
 
 
+def test_repeated_key_takes_the_position_of_its_last_value(tmp_path: Path) -> None:
+    """A repeated key appears once in the line, where its last value was in the file."""
+    text = '{"AIRFLOW__CORE__A": "1", "AIRFLOW__CORE__B": "2", "AIRFLOW__CORE__A": "3"}'
+    line, _ = read_airflow_config(write_json_text(tmp_path, text))
+    assert line == '{"AIRFLOW__CORE__B":"2","AIRFLOW__CORE__A":"3"}'
+
+
 def test_missing_file(tmp_path: Path) -> None:
     """A path that doesn't exist is reported with the path."""
     path = str(tmp_path / "missing.json")
