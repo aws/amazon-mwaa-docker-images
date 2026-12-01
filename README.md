@@ -304,6 +304,7 @@ This makes the same names Amazon MWAA does. MWAA uses only the first two dot-sep
 - Settings that MWAA manages still win, for example the DAGs folder, the executor and the database.
 - Without the flag, the containers get no configuration options, as before.
 - `run.sh` reads the file on the host, so it can be anywhere, also with Finch. The values are written to `.env` with the other values `run.sh` passes to compose.
+- With Finch, the values appear in the output of `run.sh`. `finch compose` prints each `nerdctl run` command it runs, with every environment variable and its value, including the configuration options, the Fernet key and the AWS credentials from `run.sh`. Docker and Podman don't print them. If the file holds secrets, don't share that output or keep it in CI logs.
 - With Podman, `--airflow-config` needs podman-compose 1.2.0 or later. Earlier versions read `.env` in place of the values `run.sh` exports, and they change `\` and `${...}` in values.
 
 ### Exit codes
