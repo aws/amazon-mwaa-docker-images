@@ -6,7 +6,7 @@ execute the module body up to that guard in a throwaway namespace.
 
 The static connection is failed by patching ``get_db_connection_string``, which
 both module shapes route through: 3.0.6 builds the engine in an inline
-``_connect_static()``, while 3.2.1 and 3.3.1 use a shared
+``_connect_static()``, while 3.2.1 and 3.4.0 use a shared
 ``_create_engine_with_retry()``.
 """
 
@@ -18,7 +18,7 @@ from datetime import datetime
 import pytest
 from unittest.mock import MagicMock, patch
 
-_AIRFLOW_VERSION = "3.3.1"
+_AIRFLOW_VERSION = "3.4.0"
 
 _BASE_ENV = {
     "MWAA__DB__POSTGRES_HOST": "test.rds.amazonaws.com",
@@ -136,7 +136,7 @@ def _mock_engine(current_user, role_exists=True, fail_on=None):
 
     Patched in at ``create_engine``, which both module shapes route through:
     3.0.6 builds the engine in an inline ``_connect_static()`` while 3.2.1 and
-    3.3.1 use a shared ``_create_engine_with_retry()``.
+    3.4.0 use a shared ``_create_engine_with_retry()``.
 
     :param fail_on: substring of a statement that should raise instead of
         returning, used to exercise the grant-failure path.
@@ -259,7 +259,7 @@ def test_iam_fallback_succeeds_and_applies_grants():
 
 
 def test_downgrade_to_2_11_2_triggers_compat_fixes():
-    """Downgrading 3.3.1 -> 2.11.2 must run serialization fix, FAB downgrade,
+    """Downgrading 3.4.0 -> 2.11.2 must run serialization fix, FAB downgrade,
     and FAB sequence defaults since 2.11.2 is in the compat-fix set."""
     env = {
         **_BASE_ENV,
@@ -282,7 +282,7 @@ def test_downgrade_to_2_11_2_triggers_compat_fixes():
 
 
 def test_downgrade_to_2_11_0_triggers_compat_fixes():
-    """Downgrading 3.3.1 -> 2.11.0 must also trigger the compat fixes."""
+    """Downgrading 3.4.0 -> 2.11.0 must also trigger the compat fixes."""
     env = {
         **_BASE_ENV,
         "AIRFLOW_VERSION": _AIRFLOW_VERSION,
@@ -303,7 +303,7 @@ def test_downgrade_to_2_11_0_triggers_compat_fixes():
 
 
 def test_downgrade_to_3_0_6_triggers_compat_fixes():
-    """Downgrading 3.3.1 -> 3.0.6 must also trigger the compat fixes."""
+    """Downgrading 3.4.0 -> 3.0.6 must also trigger the compat fixes."""
     env = {
         **_BASE_ENV,
         "AIRFLOW_VERSION": _AIRFLOW_VERSION,
@@ -324,7 +324,7 @@ def test_downgrade_to_3_0_6_triggers_compat_fixes():
 
 
 def test_downgrade_to_3_2_1_skips_compat_fixes():
-    """Downgrading 3.3.1 -> 3.2.1 should NOT trigger compat fixes since
+    """Downgrading 3.4.0 -> 3.2.1 should NOT trigger compat fixes since
     3.2.1 is not in the compat-fix set."""
     env = {
         **_BASE_ENV,

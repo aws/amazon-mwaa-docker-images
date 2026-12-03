@@ -37,7 +37,7 @@ def paths(tmp_path):
 @pytest.fixture
 def environ(tmp_path):
     """The environment setup_environment_variables would return."""
-    return {"AIRFLOW_VERSION": "3.3.1", "MWAA__CORE__REQUIREMENTS_PATH": str(tmp_path / "requirements.txt")}
+    return {"AIRFLOW_VERSION": "3.4.0", "MWAA__CORE__REQUIREMENTS_PATH": str(tmp_path / "requirements.txt")}
 
 
 def _read_report(paths):
@@ -56,7 +56,7 @@ async def test_requirements_failure_exits_2_without_parsing(paths, environ, tmp_
     child.assert_not_called()
     report = _read_report(paths)
     assert report["requirements"] == {"status": "failed", "error": rdv.REQUIREMENTS_FAILED_MESSAGE}
-    assert report["airflow_version"] == "3.3.1"
+    assert report["airflow_version"] == "3.4.0"
     assert report["dags"] == []
     assert report["plugins"] == {"import_errors": []}
     assert report["summary"]["files"] == 0
@@ -256,7 +256,7 @@ def test_parser_environment_has_no_aws_credentials(paths):
         "AWS_EC2_METADATA_DISABLED": "false",
         "AWS_REGION": "us-west-2",
         "AWS_DEFAULT_REGION": "us-west-2",
-        "AIRFLOW_VERSION": "3.3.1",
+        "AIRFLOW_VERSION": "3.4.0",
     }
     env = rdv.parser_environment(environ, paths)
     assert sorted(name for name in env if name.startswith("AWS_")) == [
@@ -264,7 +264,7 @@ def test_parser_environment_has_no_aws_credentials(paths):
     ]
     assert env["AWS_EC2_METADATA_DISABLED"] == "true"
     assert env["AWS_REGION"] == env["AWS_DEFAULT_REGION"] == "us-west-2"
-    assert env["AIRFLOW_VERSION"] == "3.3.1"
+    assert env["AIRFLOW_VERSION"] == "3.4.0"
 
 
 def test_run_parser_child_non_zero_exit(paths, environ, fake_parser):

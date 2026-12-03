@@ -1,4 +1,4 @@
-# test_manage_teams_3_3_1.py
+# test_manage_teams_3_4_0.py
 """Tests for mwaa.database.manage_teams team reconciliation logic."""
 
 import json

@@ -320,7 +320,7 @@ def test_airflow_local_settings_installs_the_patch():
         os.path.join(
             os.path.dirname(__file__),
             "..", "..", "..", "..", "..", "..", "..",
-            "images", "airflow", "3.3.1", "airflow_local_settings.py",
+            "images", "airflow", "3.4.0", "airflow_local_settings.py",
         )
     )
     assert os.path.exists(settings_path), f"missing override: {settings_path}"
@@ -341,7 +341,7 @@ def test_airflow_local_settings_installs_the_patch():
 
 # --- Coverage for the customer-settings loading and the listener body ---
 
-_LS_VERSION = "3.3.1"
+_LS_VERSION = "3.4.0"
 
 
 def _local_settings_file():
@@ -686,8 +686,8 @@ def test_install_resolves_metadata_url_eagerly():
             mock_conn_string.assert_called_once()
 
 
-def test_query_for_dialect_only_applies_to_airflow_3_3_1():
-    """The asyncpg sslmode -> ssl translation in the IAM listener was written for Airflow 3.3.1."""
+def test_query_for_dialect_only_applies_to_airflow_3_4_0():
+    """The asyncpg sslmode -> ssl translation in the IAM listener was written for Airflow 3.3.1 and reviewed for 3.4.0."""
     from mwaa.config import rds_iam_patch as m
 
-    assert_loaded_from_airflow_version(m._query_for_dialect, "3.3.1")
+    assert_loaded_from_airflow_version(m._query_for_dialect, "3.4.0")

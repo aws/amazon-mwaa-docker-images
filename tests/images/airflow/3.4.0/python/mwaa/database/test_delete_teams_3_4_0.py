@@ -29,7 +29,7 @@ from airflow.models.team import Team, dag_bundle_team_association_table  # noqa:
 from airflow.models.variable import Variable  # noqa: E402
 from airflow.utils.state import TaskInstanceState  # noqa: E402
 
-_AIRFLOW_VERSION = "3.3.1"
+_AIRFLOW_VERSION = "3.4.0"
 
 
 def _load_module():

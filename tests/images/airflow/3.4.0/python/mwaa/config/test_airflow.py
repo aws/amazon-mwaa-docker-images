@@ -1170,8 +1170,8 @@ def test_get_opinionated_airflow_config_merges(monkeypatch):
 # Airflow Version Guard Tests
 # ---------------------------------
 @pytest.mark.parametrize("func_name", ["_translate_asyncpg_sslmode", "_get_async_conn_uri_from_sync"])
-def test_asyncpg_sslmode_translation_only_applies_to_airflow_3_3_1(func_name):
-    """The asyncpg sslmode -> ssl translation was written for Airflow 3.3.1."""
+def test_asyncpg_sslmode_translation_only_applies_to_airflow_3_4_0(func_name):
+    """The asyncpg sslmode -> ssl translation was written for Airflow 3.3.1 and reviewed for 3.4.0."""
     from mwaa.config import airflow
 
-    assert_loaded_from_airflow_version(getattr(airflow, func_name), "3.3.1")
+    assert_loaded_from_airflow_version(getattr(airflow, func_name), "3.4.0")

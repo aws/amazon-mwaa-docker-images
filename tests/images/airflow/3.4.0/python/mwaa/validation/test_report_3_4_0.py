@@ -34,7 +34,7 @@ def _warning(category="DeprecationWarning", lineno=3):
 
 
 def _report(**kwargs):
-    fields = {"airflow_version": "3.3.1", "python_version": "3.12.16", "requirements_status": REQUIREMENTS_OK}
+    fields = {"airflow_version": "3.4.0", "python_version": "3.12.16", "requirements_status": REQUIREMENTS_OK}
     fields.update(kwargs)
     return build_report(**fields)
 
@@ -47,7 +47,7 @@ def test_report_has_the_stable_top_level_fields():
         "requirements", "plugins", "dags", "summary",
     ]
     assert report["schema_version"] == SCHEMA_VERSION == 1
-    assert report["airflow_version"] == "3.3.1"
+    assert report["airflow_version"] == "3.4.0"
     assert report["python_version"] == "3.12.16"
     assert report["error"] is None
     assert report["parse_mode"] == PARSE_MODE_FORK
@@ -125,7 +125,7 @@ def test_format_summary():
         ],
     )
     assert format_summary(report, "/r.json") == "\n".join([
-        "test-dags: Airflow 3.3.1, Python 3.12.16",
+        "test-dags: Airflow 3.4.0, Python 3.12.16",
         "requirements: ok",
         "plugins: 1 import error",
         "  bad_plugin.py: No module named 'x'",

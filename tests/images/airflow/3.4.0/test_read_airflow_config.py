@@ -10,7 +10,7 @@ from typing import List
 import pytest
 
 # Add the directory that contains read_airflow_config.py to the Python path.
-AIRFLOW_VERSION = "3.3.1"
+AIRFLOW_VERSION = "3.4.0"
 SCRIPT_DIR = os.path.abspath(
     os.path.join(
         os.path.dirname(__file__),
