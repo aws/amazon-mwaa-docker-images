@@ -36,14 +36,14 @@ if [[ "$GENERATE_BILL_OF_MATERIALS" == "True" ]]; then
 fi
 
 # Build the base image.
-${CONTAINER_RUNTIME} build "${PLATFORM_ARGS[@]}" -f ./Dockerfiles/Dockerfile.base -t localhost/amazon-mwaa-docker-images/airflow:3.3.1-base ./
+${CONTAINER_RUNTIME} build "${PLATFORM_ARGS[@]}" -f ./Dockerfiles/Dockerfile.base -t localhost/amazon-mwaa-docker-images/airflow:3.4.0-base ./
 
 
 # Build the derivatives.
 for dev in "True" "False"; do
     for build_type in "standard" "explorer" "explorer-privileged"; do
         dockerfile_name="Dockerfile"
-        tag_name="3.3.1"
+        tag_name="3.4.0"
 
         if [[ "$build_type" != "standard" ]]; then
             dockerfile_name="${dockerfile_name}-${build_type}"

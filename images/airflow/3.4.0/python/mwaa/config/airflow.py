@@ -223,7 +223,7 @@ def get_user_airflow_config() -> Dict[str, str]:
     return {**airflow_config}
 
 def _translate_asyncpg_sslmode(async_uri: str) -> str:
-    # NOTE: Applicable to Airflow 3.3.1. Review whether this is still needed for 3.4.0+
+    # NOTE: Applicable to Airflow 3.3.1 and 3.4.0. Review whether this is still needed for later versions
     # (upstream Airflow translates sslmode itself as of apache/airflow@45bad9f). A unit
     # test fails if this code is copied into another image version folder.
     """

@@ -1,7 +1,7 @@
 version: "3.8"
 
 x-airflow-common: &airflow-common
-  image: amazon-mwaa-docker-images/airflow:3.3.1-dev
+  image: amazon-mwaa-docker-images/airflow:3.4.0-dev
   platform: ${PLATFORM:-}
   restart: always
   environment:
@@ -52,7 +52,7 @@ services:
   test-requirements:
     <<: *airflow-common
     command: test-requirements
-    container_name: mwaa-331-requirements
+    container_name: mwaa-340-requirements
     # Test commands run once; a restart would hide their exit code.
     restart: "no"
     volumes:
@@ -64,7 +64,7 @@ services:
   test-startup-script:
     <<: *airflow-common
     command: test-startup-script
-    container_name: mwaa-331-startup-script
+    container_name: mwaa-340-startup-script
     restart: "no"
     volumes:
       - ./dags:/usr/local/airflow/dags
@@ -75,7 +75,7 @@ services:
   test-dags:
     <<: *airflow-common
     command: test-dags
-    container_name: mwaa-331-test-dags
+    container_name: mwaa-340-test-dags
     restart: "no"
     volumes:
       - ${MWAA_TEST_DAGS_PATH:-./dags}:/usr/local/airflow/dags:ro
@@ -89,8 +89,8 @@ services:
   package-requirements:
     <<: *airflow-common
     command: package-requirements
-    container_name: mwaa-331-package-requirements
+    container_name: mwaa-340-package-requirements
 
 volumes:
   postgres-db-volume:
-    name: "mwaa-331-db-volume"
+    name: "mwaa-340-db-volume"

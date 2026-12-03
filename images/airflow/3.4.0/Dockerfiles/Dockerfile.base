@@ -8,7 +8,7 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023
 
 # Environment variables
 
-ENV AIRFLOW_VERSION=3.3.1
+ENV AIRFLOW_VERSION=3.4.0
 
 # The DuckDB versions installed by default. They are not in the essential constraints, so
 # requirements.txt can install a different version.

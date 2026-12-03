@@ -100,7 +100,7 @@ def _is_accessing_metadata_db(dialect, cargs, cparams) -> bool:
 
 
 def _query_for_dialect(dialect, query) -> dict:
-    # NOTE: Applicable to Airflow 3.3.1. Review whether this is still needed for 3.4.0+
+    # NOTE: Applicable to Airflow 3.3.1 and 3.4.0. Review whether this is still needed for later versions
     # (depends on how SQL_ALCHEMY_CONN_ASYNC and its driver are configured there). A
     # unit test fails if this code is copied into another image version folder.
     """Adapt the IAM URL's query params to the connecting dialect's driver.
