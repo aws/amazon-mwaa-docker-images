@@ -20,6 +20,9 @@ REQUIRED_PACKAGES=(
     fluent-logger
     virtualenv
     apache-airflow-providers-standard
+    # Loads MWAA's opt-in Glue lineage transport (mwaa.lineage). The Airflow
+    # constraints file pins the version.
+    apache-airflow-providers-openlineage
 )
 
 # safe-pip-install always install all required packages, along with whatever
