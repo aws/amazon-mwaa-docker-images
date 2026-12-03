@@ -23,12 +23,16 @@ def test_worker_returns_the_parse_result(write_dag, dags_folder, good_dag_source
 
 
 def test_each_worker_sees_shared_helper_warnings(write_dag, dags_folder):
-    """A helper imported by two DAG files warns for both, because each worker imports it fresh."""
+    """
+    A helper imported by two DAG files warns for both, because each worker imports it fresh.
+
+    Airflow 3.4.0 records the warning against each DAG file, with the helper's line number.
+    """
     write_dag("shared_helper.py", '"""Helper."""\nimport warnings\n\nwarnings.warn("shared helper", DeprecationWarning)\n')
     for name in ("first.py", "second.py"):
         path = write_dag(name, '"""An airflow dag file."""\nimport shared_helper  # noqa: F401\n')
         assert parse_dags.run_in_worker(path, str(dags_folder), 60)["warnings"] == [
-            {"category": "DeprecationWarning", "message": "shared helper", "lineno": None, "location": "shared_helper.py:4"}
+            {"category": "DeprecationWarning", "message": "shared helper", "lineno": 4, "location": f"{name}:4"}
         ]
     assert "shared_helper" not in sys.modules
 

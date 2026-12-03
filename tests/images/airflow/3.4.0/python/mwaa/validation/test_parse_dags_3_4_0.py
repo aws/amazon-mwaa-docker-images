@@ -62,12 +62,18 @@ def test_warning_with_stacklevel_2_points_at_the_dag_file(write_dag, dags_folder
     ]
 
 
-def test_warning_raised_outside_the_dag_file_has_no_lineno(write_dag, dags_folder):
-    """A warning that points into another file keeps its location but has no lineno."""
+def test_warning_raised_outside_the_dag_file_is_reported_against_the_dag_file(write_dag, dags_folder):
+    """
+    A warning raised in an imported helper is reported against the DAG file, as Airflow 3.4.0 does.
+
+    From Airflow 3.4.0 the DAG importer records each warning against the DAG definition and
+    drops the file the warning came from, keeping only its line number. The line number is
+    the helper's (line 4 of noisy_helper.py), not a line of the DAG file.
+    """
     write_dag("noisy_helper.py", '"""Helper."""\nimport warnings\n\nwarnings.warn("noisy helper", FutureWarning)\n')
     path = write_dag("uses_noisy.py", '"""An airflow dag file."""\nimport noisy_helper  # noqa: F401\n')
     assert parse_dags.parse_one_file(path, str(dags_folder))["warnings"] == [
-        {"category": "FutureWarning", "message": "noisy helper", "lineno": None, "location": "noisy_helper.py:4"}
+        {"category": "FutureWarning", "message": "noisy helper", "lineno": 4, "location": "uses_noisy.py:4"}
     ]
 
 

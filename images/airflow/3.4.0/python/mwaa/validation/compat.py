@@ -1,5 +1,5 @@
 """
-Airflow 3.3.1 specifics for the test-dags command.
+Airflow 3.4.0 specifics for the test-dags command.
 
 Everything in mwaa.validation that depends on the Airflow version lives in this
 module. The other modules are the same in every image.
@@ -7,12 +7,14 @@ module. The other modules are the same in every image.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List
 
 from airflow import plugins_manager
 from airflow.configuration import conf
+from airflow.dag_processing.bundles.local import LocalDagBundle
 from airflow.dag_processing.dagbag import DagBag
-from airflow.dag_processing.importers.base import get_importer_registry
+from airflow.sdk.importers import DagImportError, get_importer_registry
 
 # Modules Airflow's DAG processor has imported before it parses a file.
 WARM_UP_MODULES = ["airflow.models.baseoperator", "airflow.models.dag", "airflow.sdk"]
@@ -39,11 +41,26 @@ def safe_mode() -> bool:
 
 def list_dag_files(dags_folder: str) -> List[str]:
     """
-    List the files Airflow would parse in dags_folder, honoring .airflowignore.
+    List the DAG definitions Airflow would parse in dags_folder, honoring .airflowignore.
+
+    Airflow 3.4 lists definitions per bundle rather than files per folder. A zip archive
+    yields one definition per member, named ``archive.zip/member.py``, which is how the
+    DAG processor names them and the name DagBag.process_file and captured_warnings use.
+    A file Airflow could not read is listed as itself, so parsing it reports the error.
 
     :param dags_folder: The DAGs folder.
     """
-    return sorted(get_importer_registry().list_dag_files(dags_folder, safe_mode=safe_mode()))
+    # Importers only read the bundle's path, as in DagBag, so no bundle config is needed.
+    bundle = LocalDagBundle(name="dags-folder", path=dags_folder)
+    names = set()
+    for _importer, item in get_importer_registry().list_dag_definitions(
+        bundle, safe_mode=safe_mode()
+    ):
+        if isinstance(item, DagImportError):
+            names.add(os.path.join(dags_folder, item.source_reference))
+        else:
+            names.add(repr(item))
+    return sorted(names)
 
 
 def make_dagbag(dag_file: str) -> DagBag:

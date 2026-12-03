@@ -2,8 +2,12 @@
 
 import importlib
 import inspect
+import os
+import zipfile
 from types import SimpleNamespace
 from unittest.mock import patch
+
+import pytest
 
 from mwaa.validation import compat
 
@@ -87,6 +91,39 @@ def test_list_dag_files_honors_safe_mode_and_airflowignore(tmp_path):
     (tmp_path / "ignored_dag.py").write_text('"""An airflow dag."""\n')
     (tmp_path / ".airflowignore").write_text("ignored_dag.py\n")
     assert compat.list_dag_files(str(tmp_path)) == [str(tmp_path / "dag_file.py")]
+
+
+def test_list_dag_files_lists_each_zip_member(tmp_path):
+    """A zip archive is listed per DAG member, named the way Airflow 3.4 names them."""
+    with zipfile.ZipFile(tmp_path / "dags.zip", "w") as archive:
+        archive.writestr("dag_file.py", '"""An airflow dag."""\n')
+        archive.writestr("helper.py", '"""No keywords here."""\n')
+    assert compat.list_dag_files(str(tmp_path)) == [str(tmp_path / "dags.zip" / "dag_file.py")]
+
+
+def test_list_dag_files_names_a_zip_member_dagbag_can_process(tmp_path):
+    """DagBag.process_file accepts the listed name of a zip member and finds its DAG."""
+    with zipfile.ZipFile(tmp_path / "dags.zip", "w") as archive:
+        archive.writestr(
+            "dag_file.py",
+            "from airflow.sdk import DAG\n\nwith DAG(dag_id='zipped', schedule=None):\n    pass\n",
+        )
+    [dag_file] = compat.list_dag_files(str(tmp_path))
+    dagbag = compat.make_dagbag(dag_file)
+    dags = dagbag.process_file(dag_file, only_if_updated=False, safe_mode=compat.safe_mode())
+    assert [dag.dag_id for dag in dags] == ["zipped"]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can read any file")
+def test_list_dag_files_lists_an_unreadable_file(tmp_path):
+    """A file Airflow cannot read is still listed, so parsing it reports the error."""
+    unreadable = tmp_path / "dag_file.py"
+    unreadable.write_text('"""An airflow dag."""\n')
+    unreadable.chmod(0)
+    try:
+        assert compat.list_dag_files(str(tmp_path)) == [str(unreadable)]
+    finally:
+        unreadable.chmod(0o644)
 
 
 def test_safe_mode_follows_airflow_config(monkeypatch):
