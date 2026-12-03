@@ -197,6 +197,9 @@ main() {
     # excluded_versions only when necessary (e.g., its test folder is not
     # yet complete).
     local excluded_versions=(
+        # 3.4.0 is a new folder copied from 3.3.1, so diff-cover counts all of its
+        # code as new. The coverage gap is inherited from 3.3.1, not added here.
+        "3.4.0"
     )
 
     # Check each modified image directory
