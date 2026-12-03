@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AwsIdentity": {
+      "description": "The AWS identity associated with the run.",
+      "type": "object",
+      "properties": {
+        "executionRole": {
+          "description": "The ARN used to run the workload.",
+          "type": "string"
+        },
+        "submittedBy": {
+          "description": "The Airflow user that started the run, when available.",
+          "type": "string"
+        }
+      }
+    },
+    "AwsRunContextRunFacet": {
+      "description": "AWS environment and run identifiers for an MWAA workload.",
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "description": "The AWS account containing the MWAA environment.",
+              "type": "string",
+              "pattern": "^[0-9]{12}$"
+            },
+            "region": {
+              "description": "The AWS Region containing the MWAA environment.",
+              "type": "string",
+              "minLength": 1
+            },
+            "platform": {
+              "description": "The AWS lineage platform value.",
+              "type": "string",
+              "minLength": 1
+            },
+            "resourceId": {
+              "description": "The ARN of the MWAA environment.",
+              "type": "string",
+              "pattern": "^arn:[^:]+:airflow:[^:]+:[0-9]{12}:environment/.+$"
+            },
+            "platformRunId": {
+              "description": "The Airflow DAG run identifier.",
+              "type": "string",
+              "minLength": 1
+            },
+            "identity": {
+              "$ref": "#/$defs/AwsIdentity"
+            }
+          },
+          "required": [
+            "platform"
+          ]
+        }
+      ],
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "aws_runContext": {
+      "$ref": "#/$defs/AwsRunContextRunFacet"
+    }
+  }
+}

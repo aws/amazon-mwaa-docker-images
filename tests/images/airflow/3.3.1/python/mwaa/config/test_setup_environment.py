@@ -1,4 +1,4 @@
-# test_setup_environment.py
+"""Tests for MWAA environment setup."""
 import pytest
 import json
 import os
@@ -70,6 +70,7 @@ def temp_home_dir(tmp_path):
         ("AWS_DEFAULT_REGION", True),
         ("CUSTOM_VAR", False),
         ("PYTHONPATH", True),
+        ("AIRFLOW__MWAA__ENABLE_GLUE_LINEAGE_TRANSPORT", False),
         ("RANDOM_VAR", False),
         ("MWAA__CUSTOM__VAR", True),
     ]
@@ -123,6 +124,60 @@ def test_setup_environment_variables(mock_environ, mock_config_functions):
 
         # Verify export was called
         mock_export.assert_called_once_with(result)
+
+
+@pytest.mark.parametrize(
+    "startup_config,user_config,expected",
+    [
+        ({"AIRFLOW__OPENLINEAGE__TRANSPORT": "startup"}, {}, "startup"),
+        ({}, {"AIRFLOW__OPENLINEAGE__TRANSPORT": "user"}, "user"),
+    ],
+)
+def test_customer_openlineage_config_overrides_service_default(
+    startup_config,
+    user_config,
+    expected,
+    mock_environ,
+    mock_config_functions,
+):
+    """Keep startup and Airflow secret OpenLineage settings."""
+    mock_config_functions["get_user_airflow_config"].return_value = user_config
+    with patch(
+        "mwaa.config.setup_environment._execute_startup_script",
+        return_value=startup_config,
+    ), patch(
+        "mwaa.config.setup_environment.get_default_openlineage_config",
+        return_value={"AIRFLOW__OPENLINEAGE__TRANSPORT": "service"},
+    ), patch("mwaa.config.setup_environment._export_env_variables"):
+        result = setup_environment_variables("worker", "Local")
+
+    assert result["AIRFLOW__OPENLINEAGE__TRANSPORT"] == expected
+
+
+def test_customer_openlineage_settings_merge_with_service_default(
+    mock_environ,
+    mock_config_functions,
+):
+    """Keep non-transport settings beside the service transport."""
+    mock_config_functions["get_user_airflow_config"].return_value = {
+        "AIRFLOW__OPENLINEAGE__NAMESPACE": "customer"
+    }
+    with (
+        patch(
+            "mwaa.config.setup_environment._execute_startup_script",
+            return_value={"OPENLINEAGE_DISABLED": "false"},
+        ),
+        patch(
+            "mwaa.config.setup_environment.get_default_openlineage_config",
+            return_value={"AIRFLOW__OPENLINEAGE__TRANSPORT": "service"},
+        ),
+        patch("mwaa.config.setup_environment._export_env_variables"),
+    ):
+        result = setup_environment_variables("worker", "Local")
+
+    assert result["AIRFLOW__OPENLINEAGE__TRANSPORT"] == "service"
+    assert result["AIRFLOW__OPENLINEAGE__NAMESPACE"] == "customer"
+    assert result["OPENLINEAGE_DISABLED"] == "false"
 
 
 # ------------------------
