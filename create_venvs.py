@@ -32,6 +32,53 @@ def verify_python_version():
         sys.exit(1)
 
 
+# Matches the Python version an image runs, e.g. "ENV PYTHON_VERSION=3.12.16".
+PYTHON_VERSION_PATTERN = re.compile(r"^ENV PYTHON_VERSION=(\d+\.\d+)\.\d+\s*$", re.MULTILINE)
+
+
+def get_image_python_version(path: Path) -> str | None:
+    """
+    Return the major.minor Python version the image in the given directory runs.
+
+    Return None if the directory is not an image directory, e.g. the repository root.
+
+    :param path: The directory to inspect.
+    """
+    dockerfile_template = path / "Dockerfile.base.j2"
+    if not dockerfile_template.exists():
+        return None
+
+    match = PYTHON_VERSION_PATTERN.search(dockerfile_template.read_text())
+    if not match:
+        print(f"ERROR: Could not find 'ENV PYTHON_VERSION=' in {dockerfile_template}")
+        sys.exit(1)
+    return match.group(1)
+
+
+def get_python_executable(python_version: str | None) -> str:
+    """
+    Return the Python interpreter to create a virtual environment with.
+
+    Image directories use the same Python version as their image, so their
+    dependencies are installed and tested on the Python they run on. Other
+    directories use the interpreter running this script.
+
+    :param python_version: The required major.minor version, or None for any.
+    """
+    current_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    if python_version is None or python_version == current_version:
+        return sys.executable
+
+    executable = shutil.which(f"python{python_version}")
+    if executable is None:
+        print(
+            f"ERROR: Python {python_version} is required, but python{python_version} "
+            "was not found on PATH. Install it and try again."
+        )
+        sys.exit(1)
+    return executable
+
+
 def create_venv(path: Path, development_build: bool, recreate: bool = False):
     """
     Create a venv in the given directory and optionally recreate it if it already exists.
@@ -47,9 +94,14 @@ def create_venv(path: Path, development_build: bool, recreate: bool = False):
         print(f"> Deleting existing virtualenv in {venv_path}")
         shutil.rmtree(venv_path)  # Delete the existing environment
 
+    python_executable = get_python_executable(get_image_python_version(path))
+
     if not venv_path.exists():
-        print(f"> Creating virtualenv in directory: {venv_path}")
-        venv.create(venv_path, with_pip=True, symlinks=(sys.platform != "win32"))
+        print(f"> Creating virtualenv in directory: {venv_path} with {python_executable}")
+        if python_executable == sys.executable:
+            venv.create(venv_path, with_pip=True, symlinks=(sys.platform != "win32"))
+        else:
+            subprocess.run([python_executable, "-m", "venv", str(venv_path)], check=True)
     else:
         print(f"> Virtualenv already exists in {venv_path}")
 
