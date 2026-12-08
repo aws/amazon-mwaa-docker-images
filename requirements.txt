@@ -17,5 +17,5 @@ pytest-cov==6.2.1
 pytest-mock==3.17.0
 ruff==0.17.4
 setuptools==84.2.1
-snowballstemmer==3.0.1
+snowballstemmer==3.2.1
 wheel==0.48.0
