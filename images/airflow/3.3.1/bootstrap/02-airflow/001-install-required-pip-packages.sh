@@ -20,6 +20,9 @@ REQUIRED_PACKAGES=(
     fluent-logger
     virtualenv
     apache-airflow-providers-standard
+    # Loads MWAA's opt-in Glue lineage transport (mwaa.lineage). The Airflow
+    # constraints file pins the version.
+    apache-airflow-providers-openlineage
     # DuckDB runs its analytical SQL in-process, so the provider is only useful with the duckdb
     # library alongside it. Neither is in the essential constraints, so requirements.txt can
     # override the default versions installed here. 002-install-duckdb-extensions.sh adds the S3
