@@ -5,37 +5,29 @@ It contains the BaseLogHandler class, which has some common functionality needed
 all of the handlers. It also contains a couple other handlers for different log
 categories, e.g. SubprocessLogHandler for handling scheduler/worker/etc logs, and so on.
 
-For Airflow 3 we added CloudWatchRemoteTaskLogger for task logging only due to the switch to
-Structlog. It still inherits BaseLogHandler for metrics reporting purposes but the core logic
-are different. e.g. Emit and set_context are no-ops as they are not called anymore, and
-the log publishing part is in the processor property.
+Task, trigger and callback logs are written and read by Airflow's remote logging, with the
+Amazon provider's CloudWatch handler (see _get_essential_airflow_logging_config), through
+MwaaCloudWatchRemoteLogIO. With non-critical logging, FluentBitRemoteLogIO sends its writes to the
+local Fluent Bit instead.
 """
 
 # Python imports
-import contextlib
-import copy
-from datetime import datetime, timedelta, timezone
-from functools import cached_property
-import logging
+from collections import OrderedDict
 import json
+import logging
 import os
-from pathlib import Path
 import re
-import shutil
-import structlog
 import sys
+import threading
 import traceback
 
 # 3rd party imports
-from airflow.models.taskinstance import TaskInstance
-from airflow.providers.amazon.aws.hooks.logs import AwsLogsHook
-from airflow.providers.amazon.aws.utils import datetime_to_epoch_utc_ms
-from airflow.sdk.configuration import conf
-from airflow.sdk.types import RuntimeTaskInstanceProtocol as RuntimeTI
-from airflow.utils.helpers import parse_template_string, render_template
-from airflow.utils.log.file_task_handler import LogMetadata, StructuredLogMessage
-from airflow.utils.log.logging_mixin import LoggingMixin
-from airflow.utils.session import provide_session, NEW_SESSION
+from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+from airflow.utils.helpers import parse_template_string
+from airflow.utils.log.file_task_handler import FileTaskHandler
+from airflow.utils.state import TaskInstanceState
+import attrs
+from botocore.exceptions import BotoCoreError, ClientError
 from mypy_boto3_logs.client import CloudWatchLogsClient
 from typing import Dict
 import boto3
@@ -126,19 +118,6 @@ _PATTERNS = [
     (re.compile( r"Job .+ was killed before it finished (likely due to running out of memory)"), "JobKilled"),
 ]
 # fmt: on
-
-
-TASK_LOGGING_DISABLED_MESSAGE = (
-    "No log was recorded for this task try because task logging is disabled. "
-    "Logs from task runs while task logging was enabled are still shown. "
-    "Enable task logging to record logs for future task runs."
-)
-
-
-def _is_resource_not_found(e: Exception) -> bool:
-    """Return True if e is a CloudWatch Logs ResourceNotFoundException (botocore ClientError)."""
-    response = getattr(e, "response", None) or {}
-    return response.get("Error", {}).get("Code") == "ResourceNotFoundException"
 
 
 class BaseLogHandler(logging.Handler):
@@ -356,456 +335,6 @@ class BaseLogHandler(logging.Handler):
             self.stats.incr(f"mwaa.logging.{self.logs_source}.flush_error", 1)
             self._report_logging_error("Failed to flush log records.")
 
-class CloudWatchRemoteTaskLogger(BaseLogHandler, LoggingMixin):
-    """
-        In Airflow 3, we need to enable remote logging in order to load our custom logging logic into the task logger
-        which uses Structlog. The main logic resides in 'processors' property which is loaded by Structlog logger in
-        task-sdk/src/airflow/sdk/log.py#L143
-    """
-    LOG_SOURCE = "Task"
-    # In Airflow currently there are some logs that "seeps" out of the traditional task log stream. Ideally we should
-    # use log_filename_template config to generate a pattern for filtering only task log streams. But that config
-    # value is not a regex pattern but instead a Jinja template. As a workaround for now we use a deny list instead.
-    IGNORED_PATTERNS = [
-        # Dag processor log (from loading DagBag) with stream name dag_processor/2025-01-01/dags-folder/dag.py.log
-        re.compile(r"^dag_processor/")
-    ]
-    # Pattern to match triggerer log streams: {base_stream}.trigger.{numeric_id}.log
-    TRIGGERER_STREAM_PATTERN = re.compile(r"\.trigger\.\d+\.log$")
-
-    def __init__(
-        self,
-        log_group_arn: str,
-        kms_key_arn: str | None,
-        enabled: bool,
-        log_level: str
-    ):
-        BaseLogHandler.__init__(self, log_group_arn, kms_key_arn, enabled)
-        self.log_level = logging.getLevelName(log_level)
-        self.handler = None
-
-    def get_handler(self):
-        if not self.handler:
-            self.handler = self._init_handler()
-        return self.handler
-
-    def _init_handler(self):
-        logs_client: CloudWatchLogsClient = boto3.client("logs")  # type: ignore
-
-        return watchtower.CloudWatchLogHandler(
-            log_group_name=self.log_group_name,
-            boto3_client=logs_client,
-            use_queues=True,
-            create_log_group=False,
-        )
-
-    @cached_property
-    def processors(self) -> tuple[structlog.typing.Processor, ...]:
-        """
-            This is a (almost) direct port from CloudWatchRemoteLogIO class in Amazon provider. We need to carry out
-            the log writing logic in a processor that belongs to the remote logging class in Airflow 3 specifically
-            for task logging. In Airflow 3 task logging is done through Structlog instead of the old customer task log
-            handlers. And only the processor attribute from the remote logging class is loaded into the Structlog
-            logger used for task logging.
-        """
-        if not self.enabled:
-            # Task logging is disabled: install no processor, so nothing is sent to
-            # CloudWatch, either directly or through Fluent Bit. The Task SDK skips an
-            # empty tuple, and no handler is created, so flush() and close() no-op.
-            return ()
-
-        import structlog.stdlib
-        from airflow.sdk.log import relative_path_from_logger
-
-        if self.NON_CRITICAL_LOGGING_ENABLED:
-            self.logs_source = "Task"
-            queue_overflow_handler, buffer_overflow_handler = _make_overflow_handlers("Task")
-            _handler = ForkSafeFluentHandler(
-                'customer.task.logs',
-                host='localhost',
-                port=24224,
-                queue_maxsize=50000,
-                queue_circular=True,
-                queue_overflow_handler=queue_overflow_handler,
-                buffer_overflow_handler=buffer_overflow_handler,
-                # Nanosecond precision to prevent whole-second ties in timestamp, which causes out of order logs in CloudWatch.
-                nanosecond_precision=True,
-            )
-            log_group = self.log_group_name
-            # Stash log_stream on the handler so the formatter can access it per-call
-            _handler._current_log_stream = ""
-
-            class _TaskRoutingFormatter(logging.Formatter):
-                def format(self, record) -> Dict[str, str]:  # type: ignore[override]
-                    return {
-                        'log_group': log_group,
-                        'log_stream': _handler._current_log_stream,
-                        'message': json.dumps(record.msg, default=str) if isinstance(record.msg, dict) else record.getMessage(),
-                    }
-
-            _handler.setFormatter(_TaskRoutingFormatter())
-            # Assign to self.handler so close() and upload() -> flush() drain the
-            # sender queue at task exit. The sender's send thread is a daemon thread,
-            # so without a proper close() the last log events of a task can be lost.
-            self.handler = _handler
-
-            def proc(logger: structlog.typing.WrappedLogger, method_name: str, event: structlog.typing.EventDict):
-                if not logger or not (stream_name := relative_path_from_logger(logger)):
-                    return event
-                _handler._current_log_stream = stream_name.as_posix().replace(":", "_")
-
-                if self.log_group_name.endswith("-Task") \
-                        and any(re.match(p, _handler._current_log_stream) for p in CloudWatchRemoteTaskLogger.IGNORED_PATTERNS):
-                    return event
-
-                name = event.get("logger_name") or event.get("logger", "")
-                level = structlog.stdlib.NAME_TO_LEVEL.get(method_name.lower(), logging.INFO)
-                if level < self.log_level:
-                    return event
-
-                msg = copy.copy(event)
-                created = None
-                if ts := msg.pop("timestamp", None):
-                    with contextlib.suppress(Exception):
-                        created = datetime.fromisoformat(ts)
-
-                record = logging.LogRecord(
-                    name=name,
-                    level=level,
-                    pathname="", lineno=0, msg=msg, args=(), exc_info=None,
-                )
-                if created is not None:
-                    ct = created.timestamp()
-                    record.created = ct
-                    record.msecs = int((ct - int(ct)) * 1000) + 0.0  # Copied from stdlib logging
-                try:
-                    _handler.emit(record)
-                    # Batch the emitted metric to avoid flooding StatsD with per-record packets.
-                    # Flush on count threshold OR time interval, whichever comes first.
-                    self._emitted_count += 1
-                    if self._emitted_count >= _EMITTED_BATCH_SIZE or \
-                            (time.time() - self._last_emitted_flush) >= _EMITTED_FLUSH_INTERVAL_SECONDS:
-                        self.stats.incr(f"mwaa.logging.{CloudWatchRemoteTaskLogger.LOG_SOURCE}.ncl_emitted_records", self._emitted_count)
-                        self._emitted_count = 0
-                        self._last_emitted_flush = time.time()
-                except Exception:
-                    self.stats.incr(f"mwaa.logging.{CloudWatchRemoteTaskLogger.LOG_SOURCE}.emit_error", 1)
-                return event
-
-        else:
-            from logging import getLogRecordFactory
-
-            logRecordFactory = getLogRecordFactory()
-            # The handler MUST be initted here, before the processor is actually used to log anything.
-            # Otherwise, logging that occurs during the creation of the handler can create infinite loops.
-            _handler = self.get_handler()
-
-            def proc(logger: structlog.typing.WrappedLogger, method_name: str, event: structlog.typing.EventDict):
-                if not logger or not (stream_name := relative_path_from_logger(logger)):
-                    return event
-                _handler.log_stream_name = stream_name.as_posix().replace(":", "_")
-
-                if self.log_group_name.endswith("-Task") \
-                        and any(re.match(p, _handler.log_stream_name) for p in CloudWatchRemoteTaskLogger.IGNORED_PATTERNS):
-                    return event
-
-                name = event.get("logger_name") or event.get("logger", "")
-                level = structlog.stdlib.NAME_TO_LEVEL.get(method_name.lower(), logging.INFO)
-                if level < self.log_level:
-                    return event
-
-                msg = copy.copy(event)
-                created = None
-                if ts := msg.pop("timestamp", None):
-                    with contextlib.suppress(Exception):
-                        created = datetime.fromisoformat(ts)
-                record = logRecordFactory(
-                    name, level, pathname="", lineno=0, msg=msg, args=(), exc_info=None, func=None, sinfo=None
-                )
-                if created is not None:
-                    ct = created.timestamp()
-                    record.created = ct
-                    record.msecs = int((ct - int(ct)) * 1000) + 0.0  # Copied from stdlib logging
-                try:
-                    # In Airflow 3.1+, triggerer_job_runner's _process_log_messages_from_subprocess
-                    # calls configure_logging() -> dictConfig() which shuts down all existing
-                    # handlers, setting watchtower's shutting_down=True and silently dropping
-                    # all subsequent log records. Reset it to keep sending.
-                    if getattr(_handler, 'shutting_down', False):
-                        _handler.shutting_down = False
-                    _handler.handle(record)
-                except Exception as e:
-                    self.stats.incr(f"mwaa.logging.{CloudWatchRemoteTaskLogger.LOG_SOURCE}.emit_error", 1)
-                    raise e
-                return event
-
-        return (proc,)
-
-    def emit(self, record: logging.LogRecord):
-        # No-op as the processor will take care of the uploading part. Also since set_context will no longer be called
-        # in Airflow 3, we will have no information on the current log stream name here.
-        return
-
-    def close(self):
-        if self.handler:
-            self.handler.close()
-
-    def upload(self, path: os.PathLike | str, ti: RuntimeTI):
-        # Logs are streamed to CloudWatch in real time via the processor, so there is
-        # no batch upload to do here. We still flush so the handler finishes emitting,
-        # then delete the local copy so it does not accumulate on the worker volume.
-        # MWAA never serves logs from the local file (read() resolves only from
-        # CloudWatch), so this delete loses nothing customer-visible.
-        #
-        # This applies whether or not task logging is enabled. When it is disabled,
-        # processors installs nothing, so there is no remote copy, but the local file is
-        # still unreadable (read() never falls back to it), so keeping it only fills the
-        # worker disk until tasks fail with ENOSPC. This handler is only installed when
-        # a task log group ARN is configured (see _configure_remote_task_logging), so
-        # local-only setups never reach here.
-        self.flush()
-        try:
-            base = Path(conf.get("logging", "base_log_folder")).resolve()
-            raw = Path(path)
-            local_path = (raw if raw.is_absolute() else base / raw).resolve()
-            try:
-                local_path.relative_to(base)
-            except ValueError:
-                print(
-                    f"[upload] Skipping local log deletion: path {local_path} is "
-                    f"outside base_log_folder {base}"
-                )
-                return
-            parent = local_path.parent
-            if base not in parent.parents:
-                # Only delete a proper subdirectory of base_log_folder. This
-                # rejects a log that resolves to base itself (parent would be
-                # base.parent) and a log directly under base (parent == base), so
-                # rmtree can never touch base_log_folder or any directory above
-                # it. relative_to() above only proves local_path is inside base,
-                # not that its parent is strictly below base.
-                print(f"[upload] Refusing to delete non-subdirectory of base_log_folder: {parent}")
-                return
-            if parent.exists():
-                shutil.rmtree(parent, ignore_errors=True)
-                if parent.exists():
-                    # rmtree(ignore_errors=True) swallows OSErrors, so a failed delete
-                    # surfaces here (dir still present) rather than via the except below.
-                    self.stats.incr(
-                        f"mwaa.logging.{CloudWatchRemoteTaskLogger.LOG_SOURCE}.local_log_delete_error", 1
-                    )
-                    print(f"[upload] Failed to delete local log dir: {parent}")
-        except Exception as e:
-            self.stats.incr(
-                f"mwaa.logging.{CloudWatchRemoteTaskLogger.LOG_SOURCE}.local_log_delete_error", 1
-            )
-            print(f"[upload] Unexpected error deleting local task log for {path}: {e}")
-        return
-
-    def _discover_triggerer_streams(self, base_stream_name: str) -> list[str]:
-        """
-        Discover triggerer log streams associated with a task instance.
-
-        Uses describe_log_streams with a prefix filter to find streams matching
-        the pattern: {base_stream_name}.trigger.{numeric_id}.log
-
-        :param base_stream_name: The primary task log stream name.
-        :returns: List of triggerer stream names, or empty list if none found.
-        """
-        try:
-            log_group = self.log_group_arn.rsplit(":", 1)[1]
-            prefix = base_stream_name + ".trigger."
-            streams: list[str] = []
-            kwargs = {
-                "logGroupName": log_group,
-                "logStreamNamePrefix": prefix,
-            }
-            while True:
-                response = self.hook.conn.describe_log_streams(**kwargs)
-                for stream in response.get("logStreams", []):
-                    name = stream.get("logStreamName", "")
-                    if self.TRIGGERER_STREAM_PATTERN.search(name):
-                        streams.append(name)
-                next_token = response.get("nextToken")
-                if not next_token:
-                    break
-                kwargs["nextToken"] = next_token
-            return streams
-        except Exception:
-            return []
-
-    def _read_triggerer_logs(
-        self, triggerer_streams: list[str], task_instance
-    ) -> list[StructuredLogMessage]:
-        """
-        Read log events from all discovered triggerer streams.
-
-        For each stream, prepends a header indicating the source stream,
-        reads events via get_cloudwatch_logs, and converts them to
-        StructuredLogMessage objects.
-
-        :param triggerer_streams: List of triggerer log stream names.
-        :param task_instance: The task instance to get logs about.
-        :returns: Flat list of StructuredLogMessage objects from all streams.
-        """
-        all_logs: list[StructuredLogMessage] = []
-        for stream_name in triggerer_streams:
-            all_logs.append(
-                StructuredLogMessage(
-                    event=f"Reading triggerer logs from: {stream_name}"
-                )
-            )
-            try:
-                events = self.get_cloudwatch_logs(stream_name, task_instance)
-                for log in events:
-                    all_logs.append(StructuredLogMessage.model_validate(log))
-            except Exception as e:
-                all_logs.append(
-                    StructuredLogMessage(
-                        event=f"Failed to read triggerer logs from: {stream_name}: {e}"
-                    )
-                )
-        return all_logs
-
-    def read(
-        self, task_instance, try_number, metadata=None
-    ) -> tuple[list[StructuredLogMessage], LogMetadata]:
-        """
-        Invoked by airflow-core/src/airflow/utils/log/log_reader.py when the UI loads task logs.
-
-        Returns StructuredLogMessage objects (not plain strings) so that the NDJSON streaming
-        path in read_log_stream() can call .model_dump_json() on each item without crashing.
-        Also always sets end_of_log=True so the streaming loop terminates.
-        """
-        stream_name = self._render_filename(task_instance, try_number).replace(":", "_")
-        messages, logs = self._read_remote_logs(stream_name, task_instance)
-
-        try:
-            triggerer_streams = self._discover_triggerer_streams(stream_name)
-            triggerer_logs = self._read_triggerer_logs(triggerer_streams, task_instance)
-        except Exception as e:
-            triggerer_logs = [
-                StructuredLogMessage(
-                    event=f"Failed to read triggerer logs: {e}"
-                )
-            ]
-
-        # TODO: Add ::group::/::endgroup:: markers to enable collapsible log sections in the UI.
-        # Airflow's FileTaskHandler._read() wraps log source details and sections with these markers,
-        # but our CloudWatch-based read() currently returns flat log lists without them.
-        # Details: https://app.asana.com/1/8442528107068/project/1212634437759616/task/1214036597979786?focus=true
-        out_metadata = dict(metadata) if metadata else {}
-        out_metadata["end_of_log"] = True
-        return messages + logs + triggerer_logs, out_metadata
-
-    def _read_remote_logs(self, relative_path, ti: RuntimeTI) -> tuple[list[StructuredLogMessage], list[StructuredLogMessage]]:
-        try:
-            messages = [
-                StructuredLogMessage(
-                    event=f"Reading remote log from Cloudwatch log_group: {self.log_group_arn} log_stream: {relative_path}"
-                )
-            ]
-            logs = [
-                StructuredLogMessage.model_validate(log)
-                for log in self.get_cloudwatch_logs(relative_path, ti)
-            ]
-        except Exception as e:
-            if not self.enabled and _is_resource_not_found(e):
-                # Task logging is disabled, so processors sent nothing and this try has
-                # no stream. Say so instead of surfacing a CloudWatch not-found error.
-                messages = [StructuredLogMessage(event=TASK_LOGGING_DISABLED_MESSAGE)]
-            else:
-                messages = [
-                    StructuredLogMessage(
-                        event=f"Failed to read remote log from Cloudwatch log_group: {self.log_group_arn} log_stream: {relative_path}"
-                    ),
-                    StructuredLogMessage(event=str(e)),
-                ]
-            logs = []
-
-        return messages, logs
-
-    @provide_session
-    def _render_filename(self, ti: TaskInstance, try_number: int, session=NEW_SESSION) -> str:
-        dag_run = ti.get_dagrun(session=session)
-
-        date = dag_run.logical_date or dag_run.run_after
-        date = date.isoformat()
-
-        template = dag_run.get_log_template(session=session).filename
-        str_tpl, jinja_tpl = parse_template_string(template)
-        if jinja_tpl:
-            return render_template(jinja_tpl, {"ti": ti, "ts": date, "try_number": try_number}, native=False)
-
-        if str_tpl:
-            data_interval = (dag_run.data_interval_start, dag_run.data_interval_end)
-            if data_interval[0]:
-                data_interval_start = data_interval[0].isoformat()
-            else:
-                data_interval_start = ""
-            if data_interval[1]:
-                data_interval_end = data_interval[1].isoformat()
-            else:
-                data_interval_end = ""
-            return str_tpl.format(
-                dag_id=ti.dag_id,
-                task_id=ti.task_id,
-                run_id=ti.run_id,
-                data_interval_start=data_interval_start,
-                data_interval_end=data_interval_end,
-                logical_date=date,
-                try_number=try_number,
-            )
-        raise RuntimeError(f"Unable to render log filename for {ti}. This should never happen")
-
-    @cached_property
-    def hook(self):
-        """Returns AwsLogsHook."""
-        return AwsLogsHook(
-            region_name=self.region_name
-        )
-
-    def get_cloudwatch_logs(self, stream_name: str, task_instance: RuntimeTI):
-        """
-        Return all logs from the given log stream.
-
-        :param stream_name: name of the Cloudwatch log stream to get all logs from
-        :param task_instance: the task instance to get logs about
-        :return: string of all logs from the given log stream
-        """
-        stream_name = stream_name.replace(":", "_")
-        # If there is an end_date to the task instance, fetch logs until that date + 30 seconds
-        # 30 seconds is an arbitrary buffer so that we don't miss any logs that were emitted
-        end_time = (
-            None
-            if (end_date := getattr(task_instance, "end_date", None)) is None
-            else datetime_to_epoch_utc_ms(end_date + timedelta(seconds=30))
-        )
-        log_group = self.log_group_arn.rsplit(":", 1)[1]
-        events = self.hook.get_log_events(
-            log_group=log_group,
-            log_stream_name=stream_name,
-            end_time=end_time,
-        )
-        return list(self._event_to_dict(e) for e in events)
-
-    def _event_to_dict(self, event: dict) -> dict:
-        event_dt = datetime.fromtimestamp(event["timestamp"] / 1000.0, tz=timezone.utc).isoformat()
-        message = event["message"]
-        try:
-            message = json.loads(message)
-            message["timestamp"] = event_dt
-            return message
-        except Exception:
-            return {"timestamp": event_dt, "event": message}
-
-    def _event_to_str(self, event: dict) -> str:
-        event_dt = datetime.fromtimestamp(event["timestamp"] / 1000.0, tz=timezone.utc)
-        formatted_event_dt = event_dt.strftime("%Y-%m-%d %H:%M:%S,%f")[:-3]
-        message = event["message"]
-        return f"[{formatted_event_dt}] {message}"
-
-
 class DagProcessorManagerLogHandler(BaseLogHandler):
     """
     A log handler for logs generated by Airflow's DAG Processor Manager.
@@ -980,3 +509,218 @@ class SubprocessLogHandler(BaseLogHandler):
         # easy sorting chronologically.
         _stream_name = "%s_%s_%s.log" % (stream_name_prefix, hostname, epoch)
         self.create_cloudwatch_handler(_stream_name, logs_source)
+
+
+_PROVIDER_FIELDS = attrs.fields_dict(CloudWatchRemoteLogIO)
+_PROVIDER_READS_TRIGGER_STREAMS = hasattr(CloudWatchRemoteLogIO, "_list_task_log_stream_names")
+
+
+_NO_WRITES = logging.NullHandler()
+
+TASK_LOGGING_DISABLED_MESSAGE = (
+    "No log was recorded for this task try because task logging is disabled. "
+    "Logs from task runs while task logging was enabled are still shown. "
+    "Enable task logging to record logs for future task runs."
+)
+
+
+def _log_level(level):
+    return logging.getLevelNamesMapping()[level.upper()] if isinstance(level, str) else level
+
+
+@attrs.define(kw_only=True, slots=False)
+class MwaaCloudWatchRemoteLogIO(CloudWatchRemoteLogIO):
+    """CloudWatchRemoteLogIO with the options the installed Amazon provider lacks."""
+
+    if "log_level" not in _PROVIDER_FIELDS:
+        log_level: int = attrs.field(default=logging.NOTSET, converter=_log_level)
+    if "write_to_cloudwatch" not in _PROVIDER_FIELDS:
+        write_to_cloudwatch: bool = True
+
+    if "log_level" not in _PROVIDER_FIELDS or "write_to_cloudwatch" not in _PROVIDER_FIELDS:
+
+        @property
+        def handler(self):  # type: ignore[override]
+            """Drop records below the Task log level; no handler when task logging is disabled."""
+            if not self.write_to_cloudwatch:
+                return _NO_WRITES
+            handler = super().handler
+            if "log_level" not in _PROVIDER_FIELDS and self._at_log_level not in handler.filters:
+                handler.addFilter(self._at_log_level)
+            return handler
+
+        def _at_log_level(self, record):
+            return record.levelno >= self.log_level
+
+    def stream(self, relative_path, ti, **kwargs):  # type: ignore[override]
+        """Read a task's log, including its trigger's streams."""
+        if not self.write_to_cloudwatch and not relative_path.endswith("/"):
+            try:
+                written = self._list_task_log_stream_names(relative_path, ti, None)
+            except (ClientError, BotoCoreError):
+                written = True
+            if not written:
+                return (
+                    [f"Reading remote log from Cloudwatch log_group: {self.log_group} log_stream: {relative_path}"],
+                    [(line for line in [json.dumps({"event": TASK_LOGGING_DISABLED_MESSAGE})])],
+                )
+        if _PROVIDER_READS_TRIGGER_STREAMS:
+            messages, logs = super().stream(relative_path, ti, **kwargs)
+            return self._with_live_trigger_log(relative_path, ti, messages, logs, **kwargs)
+        return self._stream_with_trigger_logs(relative_path, ti)
+
+    def _with_live_trigger_log(self, relative_path, ti, messages, logs, **kwargs):
+        """Add a deferred task's live trigger stream if the provider left it for the triggerer to serve."""
+        job = getattr(ti, "triggerer_job", None) if getattr(ti, "state", None) == TaskInstanceState.DEFERRED else None
+        if job is None or relative_path.endswith("/"):
+            return messages, logs
+        live = FileTaskHandler.add_triggerer_suffix(relative_path, job_id=job.id).replace(":", "_")
+        if any(message.endswith(f" log_stream: {live}") for message in messages):
+            return messages, logs
+        try:
+            if live not in self._list_task_log_stream_names(relative_path, ti, job.id):
+                return messages, logs
+        except (ClientError, BotoCoreError):
+            return messages, logs
+        live_messages, live_logs = super().stream(live, None, **kwargs)
+        return messages + live_messages, logs + live_logs
+
+    def upload(self, path, ti=None):  # type: ignore[override]
+        """
+        Delete the local log as when task logging is enabled.
+
+        The provider keeps it when nothing is written to CloudWatch, for a shipper that reads it, but MWAA neither reads
+        nor ships it, so keeping it only fills the disk.
+        """
+        write_to_cloudwatch, self.write_to_cloudwatch = self.write_to_cloudwatch, True
+        try:
+            super().upload(path, ti)
+        finally:
+            self.write_to_cloudwatch = write_to_cloudwatch
+
+    if not _PROVIDER_READS_TRIGGER_STREAMS:
+        _stream_names: OrderedDict = attrs.field(init=False, factory=OrderedDict, repr=False)
+        _stream_names_lock: threading.Lock = attrs.field(init=False, factory=threading.Lock, repr=False, eq=False)
+
+        def _stream_with_trigger_logs(self, relative_path, ti):
+            state = getattr(ti, "state", None)
+            if ti is None or (state == TaskInstanceState.RUNNING and getattr(ti, "next_method", None) is None):
+                return super().stream(relative_path, ti)
+            job = getattr(ti, "triggerer_job", None) if state == TaskInstanceState.DEFERRED else None
+            job_id = job.id if job else None
+            messages, logs = [], []
+            try:
+                names = self._list_task_log_stream_names(relative_path, ti, job_id) or [relative_path]
+            except (ClientError, BotoCoreError) as e:
+                messages.append(f"Could not list Cloudwatch log streams under {relative_path}: {e}")
+                names = [relative_path]
+            for name in names:
+                name_messages, name_logs = super().stream(name, ti)
+                messages += name_messages
+                logs += name_logs
+            return messages, logs
+
+    def _list_task_log_stream_names(self, relative_path, ti, job_id):
+        key = (relative_path, getattr(ti, "try_number", None), getattr(ti, "state", None), job_id)
+        with self._stream_names_lock:
+            cached = self._stream_names.get(key)
+        # Until the trigger logs its first line, its stream doesn't exist, so list again.
+        live = job_id and FileTaskHandler.add_triggerer_suffix(relative_path, job_id=job_id).replace(":", "_")
+        if cached and time.monotonic() - cached[0] < 60 and (not live or live in cached[1]):
+            return cached[1]
+        pages = self.hook.conn.get_paginator("describe_log_streams").paginate(  # type: ignore[union-attr]
+            logGroupName=self.log_group, logStreamNamePrefix=relative_path.replace(":", "_")
+        )
+        names = [log_stream["logStreamName"] for page in pages for log_stream in page["logStreams"]]
+        with self._stream_names_lock:
+            self._stream_names[key] = (time.monotonic(), names)
+            while len(self._stream_names) > 1024:
+                self._stream_names.popitem(last=False)
+        return names
+
+
+class TaskLogHandler(FileTaskHandler):
+    """
+    Task handler that doesn't fetch the logs served by the worker or the triggerer.
+
+    For a running or deferred task, Airflow also asks the worker or the triggerer for the log it serves. MWAA's
+    webserver can't reach either, so each read would wait out the connect timeout and show the error, while the same
+    lines are read from CloudWatch.
+    """
+
+    def _read_from_logs_server(self, ti, worker_log_rel_path):  # type: ignore[override]
+        return [], []
+
+
+class FluentBitRemoteLogIO(MwaaCloudWatchRemoteLogIO):
+    """Writes task logs through the local Fluent Bit."""
+
+    def _build_handler(self):  # type: ignore[override]
+        queue_overflow_handler, buffer_overflow_handler = _make_overflow_handlers("Task")
+        _handler = ForkSafeFluentHandler(
+            'customer.task.logs',
+            host='localhost',
+            port=24224,
+            queue_maxsize=50000,
+            queue_circular=True,
+            queue_overflow_handler=queue_overflow_handler,
+            buffer_overflow_handler=buffer_overflow_handler,
+            # Nanosecond precision to prevent whole-second ties in timestamp, which causes out of order logs in CloudWatch.
+            nanosecond_precision=True,
+        )
+        # Set per record by the provider's processor.
+        _handler.log_stream_name = ""
+        # A closed Fluent handler reopens by itself, so the provider never needs to rebuild it.
+        _handler.shutting_down = False
+        log_group = self.log_group
+
+        class _TaskRoutingFormatter(logging.Formatter):
+            def format(self, record) -> Dict[str, str]:  # type: ignore[override]
+                return {
+                    'log_group': log_group,
+                    'log_stream': _handler.log_stream_name,
+                    'message': json.dumps(record.msg, default=str) if isinstance(record.msg, dict) else record.getMessage(),
+                }
+
+        _handler.setFormatter(_TaskRoutingFormatter())
+
+        # Count the records sent to Fluent Bit in batches, and count a failed send instead of raising it.
+        stats = get_statsd()
+        fluent_emit, fluent_flush = _handler.emit, _handler.flush
+        emitted, last_report = 0, time.time()
+
+        def report_emitted():
+            nonlocal emitted, last_report
+            if emitted:
+                stats.incr("mwaa.logging.Task.ncl_emitted_records", emitted)
+            emitted, last_report = 0, time.time()
+
+        def emit(record):
+            nonlocal emitted
+            try:
+                fluent_emit(record)
+            except Exception:
+                stats.incr("mwaa.logging.Task.emit_error", 1)
+                return
+            emitted += 1
+            if emitted >= _EMITTED_BATCH_SIZE or time.time() - last_report >= _EMITTED_FLUSH_INTERVAL_SECONDS:
+                report_emitted()
+
+        def flush():
+            report_emitted()
+            fluent_flush()
+
+        _handler.emit, _handler.flush = emit, flush
+        return _handler
+
+
+def mwaa_remote_task_log(remote_task_log):
+    """Replace the provider's CloudWatch log IO with MWAA's."""
+    if type(remote_task_log) is not CloudWatchRemoteLogIO:
+        return remote_task_log
+    cls = FluentBitRemoteLogIO if USE_NON_CRITICAL_LOGGING.lower() == 'true' else MwaaCloudWatchRemoteLogIO
+    return cls(**{
+        **attrs.asdict(remote_task_log, recurse=False, filter=lambda a, _: a.init),
+        'log_level': os.environ.get('MWAA__LOGGING__AIRFLOW_TASK_LOG_LEVEL', 'INFO'),
+        'write_to_cloudwatch': os.environ.get('MWAA__LOGGING__AIRFLOW_TASK_LOGS_ENABLED', 'false').lower() == 'true',
+    })
