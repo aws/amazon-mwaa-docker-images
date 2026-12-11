@@ -1,11 +1,15 @@
+import json
 import logging
 import time
 import pytest
 import os
 import importlib
+from pathlib import Path
 import types
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch, Mock, MagicMock, ANY, call
+
+import attrs
 
 from mwaa.config.setup_environment import (
     setup_environment_variables,
@@ -16,11 +20,9 @@ from mwaa.config.setup_environment import (
 from mwaa.subprocess.subprocess import Subprocess
 from mwaa.logging.cloudwatch_handlers import (
     BaseLogHandler,
-    CloudWatchRemoteTaskLogger,
     SubprocessLogHandler,
     DagProcessorManagerLogHandler,
     DagProcessingLogHandler,
-    TASK_LOGGING_DISABLED_MESSAGE,
 )
 
 print(BaseLogHandler.__init__.__code__.co_varnames)
@@ -197,508 +199,6 @@ def test_log_handler_creation(mock_boto3_client, mock_watchtower, mock_fluent, u
                 nanosecond_precision=True,
             )
 
-def test_cloudwatch_remote_task_logger_initialization(mock_boto3_client):
-    """Test CloudWatchRemoteTaskLogger initialization."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    assert logger.enabled is True
-    assert logger.log_level == logging.INFO
-    assert logger.log_group_name == 'test-Task'
-    assert logger.region_name == 'us-west-2'
-    assert logger.handler is None
-
-
-def test_cloudwatch_remote_task_logger_get_handler(mock_boto3_client, mock_watchtower):
-    """Test CloudWatchRemoteTaskLogger handler initialization."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    handler = logger.get_handler()
-
-    assert handler is not None
-    assert mock_watchtower.called
-    mock_watchtower.assert_called_once_with(
-        log_group_name='test-Task',
-        boto3_client=mock_boto3_client.return_value,
-        use_queues=True,
-        create_log_group=False,
-    )
-
-    handler2 = logger.get_handler()
-    assert handler is handler2
-
-
-def test_cloudwatch_remote_task_logger_processors_property(mock_boto3_client, mock_watchtower):
-    """Test CloudWatchRemoteTaskLogger processors property returns tuple."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    processors = logger.processors
-
-    assert isinstance(processors, tuple)
-    assert len(processors) == 1
-    assert callable(processors[0])
-
-
-@pytest.mark.parametrize('non_critical_logging', ['true', 'false'])
-def test_cloudwatch_remote_task_logger_processors_disabled_installs_nothing(
-    non_critical_logging, mock_boto3_client, mock_fluent, mock_watchtower
-):
-    """With task logging disabled, processors must install nothing and create no
-    handler on either the Fluent Bit or the watchtower path, so no task logs are
-    sent to CloudWatch."""
-    with patch.dict(os.environ, {'USE_NON_CRITICAL_LOGGING': non_critical_logging}, clear=True):
-        import mwaa.logging.cloudwatch_handlers
-        importlib.reload(mwaa.logging.cloudwatch_handlers)
-
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=False,
-            log_level='INFO'
-        )
-
-        assert logger.processors == ()
-        assert logger.handler is None
-        assert not mock_fluent.called
-        assert not mock_watchtower.called
-
-
-def test_cloudwatch_remote_task_logger_emit_is_noop():
-    """Test that emit() is a no-op for CloudWatchRemoteTaskLogger."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    record = logging.LogRecord(
-        name="test",
-        level=logging.INFO,
-        pathname="",
-        lineno=0,
-        msg="Test message",
-        args=(),
-        exc_info=None
-    )
-
-    result = logger.emit(record)
-    assert result is None
-
-
-def _write_af3_task_log(base, dag_id="d", run_id="r", task_id="t", attempt=1):
-    """Create a nested Airflow 3 task-attempt log file under base; return its path."""
-    log_dir = os.path.join(base, f"dag_id={dag_id}", f"run_id={run_id}", f"task_id={task_id}")
-    os.makedirs(log_dir, exist_ok=True)
-    log_file = os.path.join(log_dir, f"attempt={attempt}.log")
-    with open(log_file, "w") as f:
-        f.write("a task log line\n")
-    return log_file
-
-
-def _make_task_logger(enabled=True):
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=enabled,
-        log_level='INFO'
-    )
-    logger.handler = Mock()
-    return logger
-
-
-def test_cloudwatch_remote_task_logger_upload_deletes_local_log(tmp_path):
-    """upload() flushes, then deletes the local task-log attempt directory.
-
-    Replaces the old *_upload_is_noop test: that no-op was the disk-accumulation
-    bug. Logs are served from CloudWatch (read() has no local fallback), so
-    removing the local copy loses nothing customer-visible.
-    """
-    base = str(tmp_path)
-    log_file = _write_af3_task_log(base)
-    parent = os.path.dirname(log_file)
-    logger = _make_task_logger(enabled=True)
-    ti = MagicMock()
-
-    # The supervisor passes the path relative to base_log_folder.
-    rel = os.path.relpath(log_file, base)
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(rel, ti)
-
-    assert result is None
-    logger.handler.flush.assert_called_once()
-    assert not os.path.exists(log_file)
-    assert not os.path.exists(parent)
-
-
-def test_cloudwatch_remote_task_logger_upload_disabled_deletes_local_log(tmp_path):
-    """When task logging is disabled the local copy must still be deleted.
-
-    read() never serves the local file, so keeping it only accumulates on the
-    worker volume until the disk fills and tasks fail with ENOSPC.
-    """
-    base = str(tmp_path)
-    log_file = _write_af3_task_log(base)
-    logger = _make_task_logger(enabled=False)
-    ti = MagicMock()
-
-    rel = os.path.relpath(log_file, base)
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(rel, ti)
-
-    assert result is None
-    logger.handler.flush.assert_called_once()
-    assert not os.path.exists(log_file)
-    assert not os.path.exists(os.path.dirname(log_file))
-
-
-def test_cloudwatch_remote_task_logger_upload_missing_dir_is_noop(tmp_path):
-    """upload() does not raise if the attempt directory is already gone."""
-    base = str(tmp_path)
-    logger = _make_task_logger(enabled=True)
-    ti = MagicMock()
-
-    # A well-formed relative path whose parent was never created.
-    rel = os.path.join("dag_id=d", "run_id=r", "task_id=t", "attempt=1.log")
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(rel, ti)
-
-    assert result is None
-
-
-def test_cloudwatch_remote_task_logger_upload_skips_path_outside_base(tmp_path):
-    """A path resolving outside base_log_folder is not deleted (traversal guard)."""
-    base = os.path.join(str(tmp_path), "logs")
-    os.makedirs(base, exist_ok=True)
-    # Sentinel file outside the base that must survive.
-    outside = os.path.join(str(tmp_path), "outside.log")
-    with open(outside, "w") as f:
-        f.write("do not delete\n")
-
-    logger = _make_task_logger(enabled=True)
-    ti = MagicMock()
-
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(os.path.join("..", "outside.log"), ti)
-
-    assert result is None
-    assert os.path.exists(outside)
-
-
-@pytest.mark.parametrize(
-    "path_arg",
-    [
-        "attempt=1.log",  # resolves to base/attempt=1.log -> parent == base
-        ".",              # resolves to base itself         -> parent == base.parent
-    ],
-    ids=["parent_is_base", "resolves_to_base"],
-)
-def test_cloudwatch_remote_task_logger_upload_refuses_non_subdirectory_of_base(
-    tmp_path, path_arg
-):
-    """upload() only deletes a proper subdirectory of base_log_folder.
-
-    Two inputs reach the subdirectory guard: a log directly under base
-    (parent == base) and a path that resolves to base itself (parent ==
-    base.parent). In both cases rmtree must not run, or it would wipe
-    base_log_folder or its parent directory. relative_to() alone catches
-    neither.
-    """
-    base = os.path.join(str(tmp_path), "logs")
-    os.makedirs(base, exist_ok=True)
-    # Sentinels that must survive: one inside base, one at the base.parent level.
-    inside = os.path.join(base, "other_task.log")
-    outside = os.path.join(str(tmp_path), "keep_me.txt")
-    for p in (inside, outside):
-        with open(p, "w") as f:
-            f.write("do not delete\n")
-
-    logger = _make_task_logger(enabled=True)
-    logger.stats = Mock()
-    ti = MagicMock()
-
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(path_arg, ti)
-
-    assert result is None
-    assert os.path.isdir(base)             # base_log_folder untouched
-    assert os.path.exists(inside)          # contents of base untouched
-    assert os.path.exists(outside)         # base.parent untouched
-    logger.stats.incr.assert_not_called()  # clean refusal, not an error
-
-
-def test_cloudwatch_remote_task_logger_upload_handles_absolute_path(tmp_path):
-    """An absolute path under the base is resolved and its parent deleted.
-
-    Defensive-branch coverage: the real supervisor always passes a relative path.
-    """
-    base = str(tmp_path)
-    log_file = _write_af3_task_log(base)
-    parent = os.path.dirname(log_file)
-    logger = _make_task_logger(enabled=True)
-    ti = MagicMock()
-
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.return_value = base
-        result = logger.upload(log_file, ti)  # absolute path
-
-    assert result is None
-    assert not os.path.exists(parent)
-
-
-def test_cloudwatch_remote_task_logger_upload_delete_error_is_non_fatal(tmp_path):
-    """A silent rmtree failure (dir remains) increments the metric and is non-fatal.
-
-    rmtree(ignore_errors=True) does not raise on OSError, so the real failure
-    signal is 'parent still exists after rmtree', not an exception. Mock rmtree
-    as a no-op that leaves the directory in place to exercise that path.
-    """
-    base = str(tmp_path)
-    log_file = _write_af3_task_log(base)
-    parent = os.path.dirname(log_file)
-    logger = _make_task_logger(enabled=True)
-    logger.stats = Mock()
-    ti = MagicMock()
-
-    rel = os.path.relpath(log_file, base)
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf, \
-         patch('mwaa.logging.cloudwatch_handlers.shutil.rmtree') as mock_rmtree:
-        mock_conf.get.return_value = base
-        result = logger.upload(rel, ti)  # rmtree is a no-op: dir remains
-
-    assert result is None
-    mock_rmtree.assert_called_once()
-    assert os.path.exists(parent)  # simulated silent failure: dir not removed
-    logger.stats.incr.assert_called_once()
-    assert 'local_log_delete_error' in logger.stats.incr.call_args[0][0]
-
-
-def test_cloudwatch_remote_task_logger_upload_unexpected_error_is_non_fatal(tmp_path):
-    """An unexpected error before the delete (e.g. conf resolution) hits the outer
-    except path: metric incremented, non-fatal."""
-    base = str(tmp_path)
-    log_file = _write_af3_task_log(base)
-    logger = _make_task_logger(enabled=True)
-    logger.stats = Mock()
-    ti = MagicMock()
-
-    rel = os.path.relpath(log_file, base)
-    with patch('mwaa.logging.cloudwatch_handlers.conf') as mock_conf:
-        mock_conf.get.side_effect = RuntimeError("conf boom")
-        result = logger.upload(rel, ti)
-
-    assert result is None
-    logger.stats.incr.assert_called_once()
-    assert 'local_log_delete_error' in logger.stats.incr.call_args[0][0]
-
-
-def _make_task_instance_mock():
-    """Helper to create a mock TaskInstance with standard test values."""
-    ti = MagicMock()
-    ti.dag_id = 'test_dag'
-    ti.task_id = 'test_task'
-    ti.run_id = 'test_run'
-    ti.try_number = 1
-    ti.end_date = None
-
-    mock_dag_run = MagicMock()
-    mock_dag_run.logical_date = datetime(2024, 1, 1, tzinfo=timezone.utc)
-    mock_dag_run.run_after = datetime(2024, 1, 1, tzinfo=timezone.utc)
-    mock_dag_run.data_interval_start = datetime(2024, 1, 1, tzinfo=timezone.utc)
-    mock_dag_run.data_interval_end = datetime(2024, 1, 2, tzinfo=timezone.utc)
-
-    mock_log_template = MagicMock()
-    mock_log_template.filename = "dag_id={dag_id}/run_id={run_id}/task_id={task_id}/attempt={try_number}.log"
-    mock_dag_run.get_log_template.return_value = mock_log_template
-
-    ti.get_dagrun.return_value = mock_dag_run
-    return ti
-
-
-def _make_logger_with_hook(mock_hook_class, log_events):
-    """Helper to create a CloudWatchRemoteTaskLogger with a mocked AwsLogsHook."""
-    mock_hook = Mock()
-    mock_hook_class.return_value = mock_hook
-    mock_hook.get_log_events.return_value = log_events
-
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-    return logger
-
-
-def test_cloudwatch_remote_task_logger_read(mock_boto3_client):
-    """Test CloudWatchRemoteTaskLogger read() returns StructuredLogMessage objects."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        logger = _make_logger_with_hook(mock_hook_class, [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "test message", "level": "info"}'
-            }
-        ])
-        ti = _make_task_instance_mock()
-
-        messages, metadata = logger.read(ti, 1)
-
-        assert len(messages) >= 2  # at least 1 info message + 1 log entry
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-
-
-def test_read_returns_end_of_log_true_in_metadata(mock_boto3_client):
-    """Test that read() always sets end_of_log=True in metadata.
-
-    This is critical for Airflow 3.2.0 where the UI sends Accept: application/x-ndjson,
-    causing the server to use read_log_stream() which loops until end_of_log is True.
-    Without this, the stream loops forever.
-    """
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        logger = _make_logger_with_hook(mock_hook_class, [])
-        ti = _make_task_instance_mock()
-
-        # Test with no initial metadata
-        _, metadata = logger.read(ti, 1)
-        assert metadata["end_of_log"] is True
-
-        # Test with existing metadata dict (should not lose other keys)
-        _, metadata = logger.read(ti, 1, metadata={"offset": 42})
-        assert metadata["end_of_log"] is True
-        assert metadata["offset"] == 42
-
-
-def test_read_messages_are_ndjson_serializable(mock_boto3_client):
-    """Test that all messages from read() can be serialized via model_dump_json().
-
-    The NDJSON streaming path calls .model_dump_json() on every item returned by read().
-    If any item is a plain string instead of StructuredLogMessage, it crashes.
-    """
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        logger = _make_logger_with_hook(mock_hook_class, [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "line one", "level": "info"}'
-            },
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 1, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': 'plain text line'
-            },
-        ])
-        ti = _make_task_instance_mock()
-
-        messages, _ = logger.read(ti, 1)
-
-        for msg in messages:
-            # This is exactly what the NDJSON streaming path does
-            json_str = msg.model_dump_json()
-            assert isinstance(json_str, str)
-            assert len(json_str) > 0
-
-
-def test_read_remote_logs_error_returns_structured_messages(mock_boto3_client):
-    """Test that _read_remote_logs wraps error messages as StructuredLogMessage too."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        mock_hook = Mock()
-        mock_hook_class.return_value = mock_hook
-        mock_hook.get_log_events.side_effect = Exception("CloudWatch unavailable")
-
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=True,
-            log_level='INFO'
-        )
-        ti = _make_task_instance_mock()
-
-        messages, metadata = logger.read(ti, 1)
-
-        assert metadata["end_of_log"] is True
-        assert len(messages) >= 2  # info message + error message
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage)
-        # The error message should contain the exception text
-        assert any("CloudWatch unavailable" in msg.event for msg in messages if hasattr(msg, 'event'))
-
-
-def test_cloudwatch_remote_task_logger_event_to_dict_with_json():
-    """Test _event_to_dict with JSON message."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    event = {
-        'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-        'message': '{"event": "test", "level": "info"}'
-    }
-
-    result = logger._event_to_dict(event)
-
-    assert 'timestamp' in result
-    assert result['event'] == 'test'
-    assert result['level'] == 'info'
-
-
-def test_cloudwatch_remote_task_logger_event_to_dict_with_plain_text():
-    """Test _event_to_dict with plain text message."""
-    logger = CloudWatchRemoteTaskLogger(
-        log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-        kms_key_arn=None,
-        enabled=True,
-        log_level='INFO'
-    )
-
-    event = {
-        'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-        'message': 'plain text message'
-    }
-
-    result = logger._event_to_dict(event)
-
-    assert 'timestamp' in result
-    assert result['event'] == 'plain text message'
-
-
-def test_cloudwatch_remote_task_logger_ignored_patterns():
-    """Test that IGNORED_PATTERNS filters out dag_processor logs."""
-    import re
-
-    dag_processor_stream = "dag_processor/2025-01-01/dags-folder/dag.py.log"
-    assert any(re.match(p, dag_processor_stream) for p in CloudWatchRemoteTaskLogger.IGNORED_PATTERNS)
-
-    task_stream = "dag_id=test/run_id=test/task_id=test/attempt=1.log"
-    assert not any(re.match(p, task_stream) for p in CloudWatchRemoteTaskLogger.IGNORED_PATTERNS)
-
-
 def test_subprocess_log_handler_with_fluent(mock_boto3_client, mock_fluent):
     with patch.dict(os.environ, {'USE_NON_CRITICAL_LOGGING': 'true'}, clear=True):
         import importlib
@@ -777,489 +277,6 @@ def test_dag_processing_log_handler(mock_boto3_client, mock_fluent, mock_watchto
             'buffer_overflow_handler': ANY,
             'nanosecond_precision': True,
         }
-
-def test_cloudwatch_remote_task_logger_always_uses_watchtower_not_fluent(mock_boto3_client, mock_fluent, mock_watchtower):
-    with patch.dict(os.environ, {'USE_NON_CRITICAL_LOGGING': 'true'}, clear=True):
-        import importlib
-        import mwaa.logging.cloudwatch_handlers
-        importlib.reload(mwaa.logging.cloudwatch_handlers)
-
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=True,
-            log_level='INFO'
-        )
-
-        # Trigger handler initialisation (lazy)
-        logger.get_handler()
-
-        assert logger.handler is not None
-        assert mock_watchtower.called, "CloudWatchRemoteTaskLogger must use watchtower"
-        assert not mock_fluent.called, (
-            "CloudWatchRemoteTaskLogger must NOT use Fluent, "
-            "even with USE_NON_CRITICAL_LOGGING=true"
-        )
-        mock_watchtower.assert_called_once_with(
-            log_group_name='test-Task',
-            boto3_client=mock_boto3_client.return_value,
-            use_queues=True,
-            create_log_group=False,
-        )
-
-
-def test_read_with_no_triggerer_streams(mock_boto3_client):
-    """Test read() with no triggerer streams returns only task logs (no error, no header)."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-        # Mock describe_log_streams to return no triggerer streams
-        logger.hook.conn.describe_log_streams.return_value = {
-            'logStreams': []
-        }
-        ti = _make_task_instance_mock()
-
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        # No triggerer text should appear
-        for msg in messages:
-            assert "triggerer" not in msg.event.lower(), (
-                f"Unexpected triggerer text in output: {msg.event}"
-            )
-
-
-@pytest.mark.parametrize(
-    "enabled, error_code, expect_disabled_message",
-    [
-        (False, "ResourceNotFoundException", True),
-        (False, "AccessDeniedException", False),
-        (True, "ResourceNotFoundException", False),
-        (False, None, False),
-    ],
-)
-def test_read_missing_stream_when_disabled_shows_disabled_message(
-    mock_boto3_client, enabled, error_code, expect_disabled_message
-):
-    """Only a missing stream on a disabled logger gets the disabled message; other errors stay raw."""
-    from botocore.exceptions import ClientError
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        mock_hook = Mock()
-        mock_hook_class.return_value = mock_hook
-        mock_hook.get_log_events.side_effect = (
-            ClientError({"Error": {"Code": error_code, "Message": "boom"}}, "GetLogEvents")
-            if error_code
-            else Exception("connection reset")
-        )
-        mock_hook.conn.describe_log_streams.return_value = {'logStreams': []}
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=enabled,
-            log_level='INFO'
-        )
-
-        messages, _ = logger.read(_make_task_instance_mock(), 1)
-
-    texts = [msg if isinstance(msg, str) else msg.event for msg in messages]
-    if expect_disabled_message:
-        assert texts == [TASK_LOGGING_DISABLED_MESSAGE]
-    else:
-        assert TASK_LOGGING_DISABLED_MESSAGE not in texts
-        assert any((error_code or "connection reset") in text for text in texts)
-
-
-def test_read_disabled_still_returns_logs_from_existing_stream(mock_boto3_client):
-    """Logs written while task logging was enabled stay readable after it is disabled."""
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        mock_hook = Mock()
-        mock_hook_class.return_value = mock_hook
-        mock_hook.get_log_events.return_value = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "written while enabled", "level": "info"}'
-            }
-        ]
-        mock_hook.conn.describe_log_streams.return_value = {'logStreams': []}
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=False,
-            log_level='INFO'
-        )
-
-        messages, _ = logger.read(_make_task_instance_mock(), 1)
-
-    texts = [msg if isinstance(msg, str) else msg.event for msg in messages]
-    assert "written while enabled" in texts
-    assert TASK_LOGGING_DISABLED_MESSAGE not in texts
-
-
-def test_read_with_one_triggerer_stream(mock_boto3_client):
-    """Test read() with one triggerer stream returns task logs + header + triggerer logs."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        triggerer_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 1, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "triggerer log line", "level": "info"}'
-            }
-        ]
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-
-        triggerer_stream = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.42.log'
-        logger.hook.conn.describe_log_streams.return_value = {
-            'logStreams': [{'logStreamName': triggerer_stream}]
-        }
-        # Return different events for task stream vs triggerer stream
-        mock_hook = mock_hook_class.return_value
-        def get_log_events_side_effect(**kwargs):
-            if '.trigger.' in kwargs.get('log_stream_name', ''):
-                return triggerer_events
-            return task_events
-        mock_hook.get_log_events.side_effect = get_log_events_side_effect
-
-        ti = _make_task_instance_mock()
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        # Check header is present
-        header_found = any(
-            f"Reading triggerer logs from: {triggerer_stream}" in msg.event
-            for msg in messages
-        )
-        assert header_found, "Expected triggerer header not found in output"
-        # Check triggerer event is present
-        triggerer_event_found = any(
-            "triggerer log line" in msg.event for msg in messages
-        )
-        assert triggerer_event_found, "Expected triggerer log event not found in output"
-
-
-def test_read_with_multiple_triggerer_streams(mock_boto3_client):
-    """Test read() with multiple triggerer streams returns all streams' events."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        stream1 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.1.log'
-        stream2 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.2.log'
-        stream3 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.3.log'
-
-        triggerer_events_1 = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 1, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "triggerer_stream_1_event", "level": "info"}'
-            }
-        ]
-        triggerer_events_2 = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 2, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "triggerer_stream_2_event", "level": "info"}'
-            }
-        ]
-        triggerer_events_3 = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 3, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "triggerer_stream_3_event", "level": "info"}'
-            }
-        ]
-
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-        logger.hook.conn.describe_log_streams.return_value = {
-            'logStreams': [
-                {'logStreamName': stream1},
-                {'logStreamName': stream2},
-                {'logStreamName': stream3},
-            ]
-        }
-
-        mock_hook = mock_hook_class.return_value
-        def get_log_events_side_effect(**kwargs):
-            stream = kwargs.get('log_stream_name', '')
-            if stream == stream1:
-                return triggerer_events_1
-            elif stream == stream2:
-                return triggerer_events_2
-            elif stream == stream3:
-                return triggerer_events_3
-            return task_events
-        mock_hook.get_log_events.side_effect = get_log_events_side_effect
-
-        ti = _make_task_instance_mock()
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        # All three streams' events must appear
-        events_text = [msg.event for msg in messages]
-        assert any("triggerer_stream_1_event" in e for e in events_text), "Stream 1 events missing"
-        assert any("triggerer_stream_2_event" in e for e in events_text), "Stream 2 events missing"
-        assert any("triggerer_stream_3_event" in e for e in events_text), "Stream 3 events missing"
-
-
-def test_read_describe_log_streams_failure(mock_boto3_client):
-    """Test describe_log_streams failure still returns task logs + error message."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-        # Make describe_log_streams raise an exception
-        logger.hook.conn.describe_log_streams.side_effect = Exception("CloudWatch API error")
-
-        ti = _make_task_instance_mock()
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        # Task logs should still be present
-        task_log_found = any("task log line" in msg.event for msg in messages)
-        assert task_log_found, "Task logs should still be returned on describe_log_streams failure"
-
-
-def test_read_get_log_events_failure_for_triggerer_stream(mock_boto3_client):
-    """Test get_log_events failure for one triggerer stream skips it and continues with others."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        stream_fail = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.10.log'
-        stream_ok = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.20.log'
-
-        triggerer_ok_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 2, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "ok_triggerer_event", "level": "info"}'
-            }
-        ]
-
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-        logger.hook.conn.describe_log_streams.return_value = {
-            'logStreams': [
-                {'logStreamName': stream_fail},
-                {'logStreamName': stream_ok},
-            ]
-        }
-
-        mock_hook = mock_hook_class.return_value
-        def get_log_events_side_effect(**kwargs):
-            stream = kwargs.get('log_stream_name', '')
-            if stream == stream_fail:
-                raise Exception("Stream read error")
-            elif stream == stream_ok:
-                return triggerer_ok_events
-            return task_events
-        mock_hook.get_log_events.side_effect = get_log_events_side_effect
-
-        ti = _make_task_instance_mock()
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        events_text = [msg.event for msg in messages]
-        # The second stream's events should be present
-        assert any("ok_triggerer_event" in e for e in events_text), (
-            "Second triggerer stream events should be present"
-        )
-        # An error message for the failed stream should be present
-        assert any("Failed to read triggerer logs from" in e and stream_fail in e for e in events_text), (
-            "Error message for failed triggerer stream should be present"
-        )
-
-
-def test_read_excludes_non_matching_triggerer_streams(mock_boto3_client):
-    """Test streams not matching regex pattern are excluded."""
-    from airflow.utils.log.file_task_handler import StructuredLogMessage
-
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        task_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "task log line", "level": "info"}'
-            }
-        ]
-        # These streams do NOT match the .trigger.{digits}.log pattern
-        bad_stream_1 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.abc.log'
-        bad_stream_2 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger..log'
-
-        bad_events = [
-            {
-                'timestamp': int(datetime(2024, 1, 1, 12, 1, 0, tzinfo=timezone.utc).timestamp() * 1000),
-                'message': '{"event": "bad_stream_event", "level": "info"}'
-            }
-        ]
-
-        logger = _make_logger_with_hook(mock_hook_class, task_events)
-        logger.hook.conn.describe_log_streams.return_value = {
-            'logStreams': [
-                {'logStreamName': bad_stream_1},
-                {'logStreamName': bad_stream_2},
-            ]
-        }
-
-        mock_hook = mock_hook_class.return_value
-        def get_log_events_side_effect(**kwargs):
-            stream = kwargs.get('log_stream_name', '')
-            if stream in (bad_stream_1, bad_stream_2):
-                return bad_events
-            return task_events
-        mock_hook.get_log_events.side_effect = get_log_events_side_effect
-
-        ti = _make_task_instance_mock()
-        messages, metadata = logger.read(ti, 1)
-
-        # All items must be StructuredLogMessage
-        for msg in messages:
-            assert isinstance(msg, StructuredLogMessage), (
-                f"Expected StructuredLogMessage, got {type(msg).__name__}: {msg}"
-            )
-        # Non-matching stream events should NOT appear
-        events_text = [msg.event for msg in messages]
-        assert not any("bad_stream_event" in e for e in events_text), (
-            "Events from non-matching streams should not appear in output"
-        )
-        # No triggerer header should appear since all streams were filtered out
-        assert not any("Reading triggerer logs from:" in e for e in events_text), (
-            "No triggerer header should appear when all streams are filtered out"
-        )
-
-@pytest.mark.parametrize("stream_suffix", [
-    ".trigger.1.log",
-    ".trigger.123.log",
-    ".trigger.999999.log",
-])
-def test_triggerer_pattern_matches_valid_streams(stream_suffix):
-    """Valid triggerer stream suffixes must be matched by TRIGGERER_STREAM_PATTERN."""
-    assert CloudWatchRemoteTaskLogger.TRIGGERER_STREAM_PATTERN.search(stream_suffix) is not None, (
-        f"Expected pattern to match '{stream_suffix}'"
-    )
-
-
-@pytest.mark.parametrize("stream_suffix", [
-    ".trigger.abc.log",
-    ".trigger..log",
-    ".triggerX.1.log",
-    ".trigger.1.txt",
-    ".trigger.log",
-])
-def test_triggerer_pattern_rejects_invalid_streams(stream_suffix):
-    """Invalid triggerer stream suffixes must NOT be matched by TRIGGERER_STREAM_PATTERN."""
-    assert CloudWatchRemoteTaskLogger.TRIGGERER_STREAM_PATTERN.search(stream_suffix) is None, (
-        f"Expected pattern to NOT match '{stream_suffix}'"
-    )
-
-
-def test_discover_triggerer_streams_follows_pagination(mock_boto3_client):
-    """_discover_triggerer_streams must follow nextToken pagination to collect all streams."""
-    with patch('mwaa.logging.cloudwatch_handlers.AwsLogsHook') as mock_hook_class:
-        logger = _make_logger_with_hook(mock_hook_class, [])
-
-        stream_page1 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.1.log'
-        stream_page2 = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log.trigger.2.log'
-
-        logger.hook.conn.describe_log_streams.side_effect = [
-            {
-                'logStreams': [{'logStreamName': stream_page1}],
-                'nextToken': 'token123',
-            },
-            {
-                'logStreams': [{'logStreamName': stream_page2}],
-            },
-        ]
-
-        base_stream = 'dag_id=test_dag/run_id=test_run/task_id=test_task/attempt=1.log'
-        streams = logger._discover_triggerer_streams(base_stream)
-
-        assert stream_page1 in streams
-        assert stream_page2 in streams
-        assert len(streams) == 2
-        assert logger.hook.conn.describe_log_streams.call_count == 2
-
-def test_cloudwatch_remote_task_logger_uses_fluent_when_non_critical(mock_boto3_client, mock_fluent, mock_watchtower):
-    with patch.dict(os.environ, {'USE_NON_CRITICAL_LOGGING': 'true'}, clear=True):
-        import importlib
-        import mwaa.logging.cloudwatch_handlers
-        importlib.reload(mwaa.logging.cloudwatch_handlers)
-
-        logger = CloudWatchRemoteTaskLogger(
-            log_group_arn='arn:aws:logs:us-west-2:123456789012:log-group:test-Task',
-            kms_key_arn=None,
-            enabled=True,
-            log_level='INFO'
-        )
-
-        # Access processors to trigger the fluent handler creation
-        _ = logger.processors
-
-        assert mock_fluent.called, (
-            "CloudWatchRemoteTaskLogger must use Fluent "
-            "when USE_NON_CRITICAL_LOGGING=true"
-        )
-        mock_fluent.assert_called_once_with(
-            'customer.task.logs',
-            host='localhost',
-            port=24224,
-            queue_maxsize=50000,
-            queue_circular=True,
-            queue_overflow_handler=ANY,
-            buffer_overflow_handler=ANY,
-            nanosecond_precision=True,
-        )
-        assert not mock_watchtower.called, (
-            "CloudWatchRemoteTaskLogger must NOT use watchtower "
-            "when USE_NON_CRITICAL_LOGGING=true"
-        )
-
-
-# --- Tests for NCL observability metrics ---
 
 def test_queue_overflow_handler_emits_metric(mock_boto3_client):
     """Verify that queue_overflow_handler fires the queue_evicted StatsD metric."""
@@ -1415,3 +432,447 @@ def test_emitted_counter_flushes_on_time_interval(mock_boto3_client, mock_fluent
         assert len(emitted_calls) == 1
         # 5 from before + 1 that triggered the flush = 6
         assert emitted_calls[0] == call("mwaa.logging.scheduler.ncl_emitted_records", 6)
+
+
+TASK_LOG_GROUP_ARN = 'arn:aws:logs:us-west-2:123456789012:log-group:test-Task'
+
+
+def test_fluent_bit_remote_log_io_writes_through_fluent_bit(tmp_path, mock_fluent, mock_watchtower):
+    import mwaa.logging.cloudwatch_handlers
+    importlib.reload(mwaa.logging.cloudwatch_handlers)
+
+    io = mwaa.logging.cloudwatch_handlers.FluentBitRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN)
+
+    assert io.handler is mock_fluent.return_value
+    mock_fluent.assert_called_once_with(
+        'customer.task.logs',
+        host='localhost',
+        port=24224,
+        queue_maxsize=50000,
+        queue_circular=True,
+        queue_overflow_handler=ANY,
+        buffer_overflow_handler=ANY,
+        nanosecond_precision=True,
+    )
+    assert not mock_watchtower.called
+
+
+def test_fluent_bit_remote_log_io_routes_each_record_to_its_task_stream(tmp_path):
+    from mwaa.logging.cloudwatch_handlers import FluentBitRemoteLogIO
+
+    io = FluentBitRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN)
+    stream = "dag_id=d/run_id=manual__2026-01-01T00:00:00/task_id=t/attempt=1.log"
+    with patch('airflow.sdk.log.relative_path_from_logger', return_value=Path(stream)), \
+            patch.object(io.handler, 'emit') as emit:
+        (proc,) = io.processors
+        proc(object(), 'info', {'event': 'hello', 'timestamp': '2026-01-01T00:00:01.250000+00:00'})
+
+    record = emit.call_args.args[0]
+    assert record.created == datetime(2026, 1, 1, 0, 0, 1, 250000, tzinfo=timezone.utc).timestamp()
+    formatted = io.handler.format(record)
+    message = json.loads(formatted.pop('message'))
+    assert formatted == {'log_group': 'test-Task', 'log_stream': stream.replace(':', '_')}
+    # Newer providers keep the timestamp in the record.
+    assert message in ({'event': 'hello'}, {'event': 'hello', 'timestamp': '2026-01-01T00:00:01.250000+00:00'})
+    assert io.handler.shutting_down is False
+
+
+def test_fluent_bit_remote_log_io_counts_the_records_it_sends(tmp_path, mock_fluent):
+    import mwaa.logging.cloudwatch_handlers as handlers
+    importlib.reload(handlers)
+
+    send, flush = mock_fluent.return_value.emit, mock_fluent.return_value.flush
+    io = handlers.FluentBitRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN)
+    with patch.object(handlers, 'get_statsd') as get_statsd:
+        handler = io.handler
+    record = logging.LogRecord('test', logging.INFO, '', 0, 'msg', (), None)
+    for _ in range(handlers._EMITTED_BATCH_SIZE + 3):
+        handler.emit(record)
+    assert get_statsd.return_value.incr.call_args_list == [
+        call('mwaa.logging.Task.ncl_emitted_records', handlers._EMITTED_BATCH_SIZE)]
+
+    with patch('time.time', return_value=time.time() + handlers._EMITTED_FLUSH_INTERVAL_SECONDS):
+        handler.emit(record)
+    assert get_statsd.return_value.incr.call_args_list[-1] == call('mwaa.logging.Task.ncl_emitted_records', 4)
+
+    handler.emit(record)
+    io.close()
+    assert get_statsd.return_value.incr.call_args_list[-1] == call('mwaa.logging.Task.ncl_emitted_records', 1)
+    assert send.call_count == handlers._EMITTED_BATCH_SIZE + 5
+    flush.assert_called_once_with()
+
+
+def test_fluent_bit_remote_log_io_counts_a_failed_send_instead_of_raising_it(tmp_path, mock_fluent):
+    import mwaa.logging.cloudwatch_handlers as handlers
+    importlib.reload(handlers)
+
+    mock_fluent.return_value.emit.side_effect = OSError
+    io = handlers.FluentBitRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN)
+    with patch.object(handlers, 'get_statsd') as get_statsd:
+        handler = io.handler
+    handler.emit(logging.LogRecord('test', logging.INFO, '', 0, 'msg', (), None))
+    io.close()
+
+    assert get_statsd.return_value.incr.call_args_list == [call('mwaa.logging.Task.emit_error', 1)]
+
+
+def _provider_io(tmp_path):
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    return CloudWatchRemoteLogIO(base_log_folder=tmp_path, remote_base=f'cloudwatch://{TASK_LOG_GROUP_ARN}',
+                                 delete_local_copy=True, log_group_arn=TASK_LOG_GROUP_ARN)
+
+
+@pytest.mark.parametrize('non_critical_logging, expected', [('true', 'FluentBitRemoteLogIO'), ('false', 'MwaaCloudWatchRemoteLogIO')])
+@pytest.mark.parametrize('enabled, level, write, levelno', [('true', 'WARNING', True, logging.WARNING), (None, None, False, logging.INFO)])
+def test_mwaa_remote_task_log(tmp_path, monkeypatch, non_critical_logging, expected, enabled, level, write, levelno):
+    import mwaa.logging.cloudwatch_handlers as handlers
+
+    for k, v in (('MWAA__LOGGING__AIRFLOW_TASK_LOGS_ENABLED', enabled), ('MWAA__LOGGING__AIRFLOW_TASK_LOG_LEVEL', level)):
+        monkeypatch.delenv(k, raising=False) if v is None else monkeypatch.setenv(k, v)
+    with patch.object(handlers, 'USE_NON_CRITICAL_LOGGING', non_critical_logging):
+        result = handlers.mwaa_remote_task_log(_provider_io(tmp_path))
+
+    assert type(result).__name__ == expected
+    assert (result.base_log_folder, result.remote_base, result.delete_local_copy, result.log_group) == \
+        (tmp_path, f'cloudwatch://{TASK_LOG_GROUP_ARN}', True, 'test-Task')
+    assert (result.log_level, result.write_to_cloudwatch) == (levelno, write)
+
+
+def test_mwaa_remote_task_log_leaves_other_remote_logging_alone():
+    import mwaa.logging.cloudwatch_handlers as handlers
+
+    other = object()
+    with patch.object(handlers, 'USE_NON_CRITICAL_LOGGING', 'true'):
+        assert handlers.mwaa_remote_task_log(other) is other
+        assert handlers.mwaa_remote_task_log(None) is None
+
+
+def test_mwaa_io_only_fills_in_what_the_provider_lacks():
+    import mwaa.logging.cloudwatch_handlers as handlers
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    provider = attrs.fields_dict(CloudWatchRemoteLogIO)
+    own = vars(handlers.MwaaCloudWatchRemoteLogIO)
+    assert ('_stream_with_trigger_logs' in own) is not handlers._PROVIDER_READS_TRIGGER_STREAMS
+    assert ('handler' in own) is ('log_level' not in provider or 'write_to_cloudwatch' not in provider)
+
+
+@pytest.fixture
+def reloaded_handlers(monkeypatch):
+    """The handlers module, reloaded again after the test undoes its patches."""
+    import mwaa.logging.cloudwatch_handlers as handlers
+
+    yield handlers
+    monkeypatch.undo()
+    importlib.reload(handlers)
+
+
+@pytest.mark.parametrize('version, reads', [('9.42.0', False), ('9.43.0rc1', True), ('9.43.0', True), ('10.0.0', True)])
+def test_mwaa_io_reads_trigger_streams_itself_only_with_a_provider_before_9_43(monkeypatch, reloaded_handlers, version, reads):
+    import airflow.providers.amazon
+
+    monkeypatch.setattr(airflow.providers.amazon, '__version__', version)
+    handlers = importlib.reload(reloaded_handlers)
+
+    assert handlers._PROVIDER_READS_TRIGGER_STREAMS is reads
+    assert ('_stream_with_trigger_logs' in vars(handlers.MwaaCloudWatchRemoteLogIO)) is not reads
+
+
+STREAM = 'dag_id=d/run_id=manual__2026-01-01T00:00:00/task_id=t/attempt=1.log'
+
+
+def _mwaa_io(tmp_path, **kwargs):
+    from mwaa.logging.cloudwatch_handlers import MwaaCloudWatchRemoteLogIO
+
+    return MwaaCloudWatchRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN, **kwargs)
+
+
+class _Capture(logging.Handler):
+    shutting_down = False
+
+    def __init__(self):
+        super().__init__()
+        self.records = []
+
+    def emit(self, record):
+        self.records.append(record.msg['event'])
+
+
+@pytest.mark.parametrize('level, written', [('WARNING', ['warning', 'error']), ('INFO', ['info', 'warning', 'error'])])
+def test_mwaa_io_drops_records_below_the_task_log_level(tmp_path, level, written):
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    capture = _Capture()
+    io = _mwaa_io(tmp_path, log_level=level)
+    with patch.object(CloudWatchRemoteLogIO, '_build_handler', return_value=capture), \
+            patch('airflow.sdk.log.relative_path_from_logger', return_value=Path(STREAM)):
+        (proc,) = io.processors
+        for method in ('debug', 'info', 'warning', 'error'):
+            proc(object(), method, {'event': method})
+
+    assert capture.records == written
+
+
+def test_mwaa_io_writes_nothing_with_task_logging_disabled_and_still_deletes_local_logs(tmp_path, mock_watchtower, mock_fluent):
+    io = _mwaa_io(tmp_path, write_to_cloudwatch=False, delete_local_copy=True)
+    log = tmp_path / STREAM
+    log.parent.mkdir(parents=True)
+    log.write_text('x')
+
+    with patch('airflow.sdk.log.relative_path_from_logger', return_value=Path(STREAM)):
+        for proc in io.processors:
+            proc(object(), 'error', {'event': 'not written'})
+    io.upload(STREAM)
+
+    assert not mock_watchtower.called and not mock_fluent.called
+    assert not log.parent.exists()
+
+
+def test_mwaa_io_deletes_local_logs_with_task_logging_disabled_when_the_provider_keeps_them(tmp_path):
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    provider_upload = CloudWatchRemoteLogIO.upload
+
+    def keeps_them_unless_writing(self, path, ti=None):
+        if self.write_to_cloudwatch:
+            provider_upload(self, path, ti)
+
+    io = _mwaa_io(tmp_path, write_to_cloudwatch=False, delete_local_copy=True)
+    log = tmp_path / STREAM
+    log.parent.mkdir(parents=True)
+    log.write_text('x')
+    with patch.object(CloudWatchRemoteLogIO, 'upload', keeps_them_unless_writing):
+        io.upload(STREAM)
+
+    assert not log.parent.exists()
+    assert io.write_to_cloudwatch is False
+
+
+def _ti(state, job_id=None, next_method=None):
+    from airflow.utils.state import TaskInstanceState
+
+    return types.SimpleNamespace(state=TaskInstanceState(state), try_number=1, next_method=next_method, end_date=None,
+                                 triggerer_job=types.SimpleNamespace(id=job_id, is_alive=lambda: True) if job_id else None)
+
+
+def _hook(streams=(), list_error=None):
+    hook = MagicMock()
+    paginate = hook.conn.get_paginator.return_value.paginate
+    paginate.return_value = [{'logStreams': [{'logStreamName': n} for n in streams]}]
+    paginate.side_effect = list_error
+    hook.get_log_events.side_effect = lambda log_group, log_stream_name, **_: iter(
+        [{'timestamp': 1767225600000, 'message': f'line of {log_stream_name}'}])
+    return hook
+
+
+def _read(io, ti, hook):
+    with patch('airflow.providers.amazon.aws.log.cloudwatch_task_handler.AwsLogsHook', return_value=hook):
+        messages, logs = io.read(STREAM, ti)
+    return messages, [json.loads(line)['event'] for line in logs]
+
+
+OWN = STREAM.replace(':', '_')
+
+
+@pytest.mark.parametrize('state', ['success', 'failed', 'up_for_retry'])
+def test_mwaa_io_reads_a_finished_deferred_tasks_trigger_streams(tmp_path, state):
+    trigger = f'{OWN}.trigger.7.log'
+    hook = _hook([OWN, trigger])
+    messages, events = _read(_mwaa_io(tmp_path), _ti(state), hook)
+
+    hook.conn.get_paginator.assert_called_once_with('describe_log_streams')
+    assert events == [f'line of {OWN}', f'line of {trigger}']
+    assert any(trigger in m for m in messages)
+
+
+def test_mwaa_io_reads_the_deferred_tasks_live_trigger_stream(tmp_path):
+    old, live = f'{OWN}.trigger.6.log', f'{OWN}.trigger.7.log'
+    _, events = _read(_mwaa_io(tmp_path), _ti('deferred', job_id=7), _hook([OWN, old, live]))
+
+    assert events == [f'line of {OWN}', f'line of {old}', f'line of {live}']
+
+
+def test_mwaa_io_lists_again_until_the_live_trigger_stream_appears(tmp_path):
+    io, ti, live = _mwaa_io(tmp_path), _ti('deferred', job_id=7), f'{OWN}.trigger.7.log'
+    hook = _hook([OWN])
+    _, before = _read(io, ti, hook)
+    hook.conn.get_paginator.return_value.paginate.return_value = [{'logStreams': [{'logStreamName': OWN}, {'logStreamName': live}]}]
+    _, after = _read(io, ti, hook)
+    _, cached = _read(io, ti, hook)
+
+    assert before == [f'line of {OWN}']
+    assert after == cached == [f'line of {OWN}', f'line of {live}']
+    assert hook.conn.get_paginator.call_count == 2
+
+
+def _provider_stream_reading_trigger_streams(include_live):
+    """A newer provider's stream: reads the trigger streams itself, and leaves out the live one unless include_live."""
+    def stream(self, relative_path, ti, **kwargs):
+        names = [relative_path]
+        if ti is not None:
+            job = ti.triggerer_job
+            names = self._list_log_stream_names(relative_path) or names
+            if job and not include_live:
+                names = [name for name in names if name != f'{relative_path}.trigger.{job.id}.log'.replace(':', '_')]
+        return ([f'Reading remote log from Cloudwatch log_group: {self.log_group} log_stream: {name}' for name in names],
+                [iter([json.dumps({'event': f'line of {name}'})]) for name in names])
+    return stream
+
+
+@pytest.mark.parametrize('include_live', [False, True])
+def test_mwaa_io_reads_the_live_trigger_stream_once_with_a_provider_reading_trigger_streams(tmp_path, monkeypatch, include_live):
+    import mwaa.logging.cloudwatch_handlers as handlers
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    monkeypatch.setattr(handlers, '_PROVIDER_READS_TRIGGER_STREAMS', True)
+    monkeypatch.setattr(CloudWatchRemoteLogIO, 'stream', _provider_stream_reading_trigger_streams(include_live))
+    old, live = f'{OWN}.trigger.6.log', f'{OWN}.trigger.7.log'
+    _, events = _read(_mwaa_io(tmp_path), _ti('deferred', job_id=7), _hook([OWN, old, live]))
+
+    assert events == [f'line of {OWN}', f'line of {old}', f'line of {live}']
+
+
+def test_mwaa_io_lists_again_until_the_live_trigger_stream_appears_with_a_provider_reading_trigger_streams(tmp_path, monkeypatch):
+    import mwaa.logging.cloudwatch_handlers as handlers
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    monkeypatch.setattr(handlers, '_PROVIDER_READS_TRIGGER_STREAMS', True)
+    monkeypatch.setattr(CloudWatchRemoteLogIO, 'stream', _provider_stream_reading_trigger_streams(False))
+    io, ti, live = _mwaa_io(tmp_path), _ti('deferred', job_id=7), f'{OWN}.trigger.7.log'
+    hook = _hook([OWN])
+    _, before = _read(io, ti, hook)
+    hook.conn.get_paginator.return_value.paginate.return_value = [{'logStreams': [{'logStreamName': OWN}, {'logStreamName': live}]}]
+    _, after = _read(io, ti, hook)
+
+    assert before == [f'line of {OWN}']
+    assert after == [f'line of {OWN}', f'line of {live}']
+
+
+def test_mwaa_io_never_calls_a_provider_method_named_like_its_own_listing(tmp_path, monkeypatch, reloaded_handlers):
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    def other_signature(self, prefix):
+        raise AssertionError('called the provider method')
+
+    monkeypatch.setattr(CloudWatchRemoteLogIO, '_list_task_log_stream_names', other_signature, raising=False)
+    handlers = importlib.reload(reloaded_handlers)
+    live = f'{OWN}.trigger.7.log'
+
+    def io():
+        return handlers.MwaaCloudWatchRemoteLogIO(base_log_folder=tmp_path, log_group_arn=TASK_LOG_GROUP_ARN,
+                                                  write_to_cloudwatch=False)
+
+    _, disabled = _read(io(), _ti('success'), _hook())
+    _, deferred = _read(io(), _ti('deferred', job_id=7), _hook([OWN, live]))
+
+    assert disabled == [handlers.TASK_LOGGING_DISABLED_MESSAGE]
+    assert deferred == [f'line of {OWN}', f'line of {live}']
+
+
+class _ShutDownCapture(_Capture):
+    """Drops records once shut down, as watchtower does."""
+
+    def emit(self, record):
+        if not self.shutting_down:
+            super().emit(record)
+
+
+def test_mwaa_io_rebuilds_a_shut_down_handler_after_an_upload(tmp_path):
+    """One IO writes every trigger's log in the triggerer, so a handler shut down after a trigger's upload is rebuilt."""
+    from airflow.providers.amazon.aws.log.cloudwatch_task_handler import CloudWatchRemoteLogIO
+
+    built = []
+
+    def build(self):
+        built.append(_ShutDownCapture())
+        return built[-1]
+
+    io = _mwaa_io(tmp_path)
+    with patch.object(CloudWatchRemoteLogIO, '_build_handler', build), \
+            patch('airflow.sdk.log.relative_path_from_logger', side_effect=Path):
+        (proc,) = io.processors
+        for job_id, trigger in enumerate(['first', 'second', 'third'], 1):
+            path = f'{STREAM}.trigger.{job_id}.log'
+            proc(path, 'info', {'event': f'{trigger} trigger'})
+            io.upload(path)
+            # E.g. logging reconfigured with dictConfig, which closes every handler.
+            io.handler.shutting_down = True
+
+    assert [record for handler in built for record in handler.records] == ['first trigger', 'second trigger', 'third trigger']
+
+
+@pytest.mark.parametrize('state', ['running', 'deferred'])
+def test_task_log_handler_reads_a_live_task_without_asking_its_log_server(tmp_path, monkeypatch, state):
+    import copy
+    import mwaa.logging.config as config
+    from airflow.utils.state import TaskInstanceState
+
+    monkeypatch.setenv('MWAA__LOGGING__AIRFLOW_TASK_LOG_GROUP_ARN', TASK_LOG_GROUP_ARN)
+    monkeypatch.setattr(config, 'LOGGING_CONFIG', copy.deepcopy(config.LOGGING_CONFIG))
+    config._configure_task_logging()
+    module, _, name = config.LOGGING_CONFIG['handlers']['task']['class'].rpartition('.')
+    handler = getattr(importlib.import_module(module), name)(base_log_folder=str(tmp_path))
+    ti = types.SimpleNamespace(state=TaskInstanceState(state), try_number=1, hostname='worker',
+                               triggerer_job=types.SimpleNamespace(id=7, hostname='triggerer') if state == 'deferred' else None)
+    with patch.object(handler, '_render_filename', return_value=STREAM), \
+            patch.object(handler, '_read_remote_logs', return_value=([f'Reading {OWN}'], ['line of the task'])), \
+            patch.object(handler, '_get_executor') as executor, \
+            patch('airflow.utils.log.file_task_handler._fetch_logs_from_service') as fetch:
+        executor.return_value.get_streaming_task_log.side_effect = NotImplementedError
+        executor.return_value.get_task_log.return_value = ([], [])
+        stream, _ = handler._read(ti, 1)
+        events = [str(message.event) for message in stream]
+
+    assert not fetch.called
+    assert not any('served logs' in event for event in events)
+    assert any('line of the task' in event for event in events)
+
+
+def test_mwaa_io_reads_a_running_task_without_listing(tmp_path):
+    hook = _hook()
+    _, events = _read(_mwaa_io(tmp_path), _ti('running'), hook)
+
+    assert not hook.conn.get_paginator.called
+    assert events == [f'line of {OWN}']
+
+
+def test_mwaa_io_reads_the_tasks_own_stream_when_listing_fails(tmp_path):
+    from botocore.exceptions import ClientError
+
+    error = ClientError({'Error': {'Code': 'AccessDeniedException', 'Message': 'no'}}, 'DescribeLogStreams')
+    messages, events = _read(_mwaa_io(tmp_path), _ti('success'), _hook(list_error=error))
+
+    assert events == [f'line of {OWN}']
+    assert any('Could not list Cloudwatch log streams' in m for m in messages)
+
+
+def test_mwaa_io_says_task_logging_is_disabled_for_a_try_that_wrote_nothing(tmp_path):
+    from airflow.utils.log.file_task_handler import _is_logs_stream_like
+    from mwaa.logging.cloudwatch_handlers import TASK_LOGGING_DISABLED_MESSAGE
+
+    hook = _hook()
+    with patch('airflow.providers.amazon.aws.log.cloudwatch_task_handler.AwsLogsHook', return_value=hook):
+        _, logs = _mwaa_io(tmp_path, write_to_cloudwatch=False).stream(STREAM, _ti('success'))
+
+    assert all(_is_logs_stream_like(log) for log in logs)
+    assert [json.loads(line)['event'] for log in logs for line in log] == [TASK_LOGGING_DISABLED_MESSAGE]
+    assert not hook.get_log_events.called
+
+
+def test_mwaa_io_says_task_logging_is_disabled_for_a_callback_that_wrote_nothing(tmp_path):
+    from mwaa.logging.cloudwatch_handlers import TASK_LOGGING_DISABLED_MESSAGE
+
+    hook = _hook()
+    with patch('airflow.providers.amazon.aws.log.cloudwatch_task_handler.AwsLogsHook', return_value=hook):
+        _, logs = _mwaa_io(tmp_path, write_to_cloudwatch=False).stream(
+            'triggerer_callbacks/d/manual__2026-01-01T00:00:00/c/callback.log', None)
+
+    assert [json.loads(line)['event'] for log in logs for line in log] == [TASK_LOGGING_DISABLED_MESSAGE]
+    assert not hook.get_log_events.called
+
+
+def test_mwaa_io_still_reads_a_try_written_before_task_logging_was_disabled(tmp_path):
+    _, events = _read(_mwaa_io(tmp_path, write_to_cloudwatch=False), _ti('success'), _hook([OWN]))
+
+    assert events == [f'line of {OWN}']

@@ -379,16 +379,35 @@ def _get_essential_airflow_triggerer_config() -> Dict[str, str]:
         "AIRFLOW__TRIGGERER__QUEUES_ENABLED": "False",
     }
 
+
 def _get_essential_airflow_logging_config() -> Dict[str, str]:
     """
     Retrieve the environment variables for Airflow's "logging" configuration section.
 
     :returns A dictionary containing the environment variables.
     """
-    return {
+    config = {
         "AIRFLOW__LOGGING__LOGGING_CONFIG_CLASS": "mwaa.logging.config.LOGGING_CONFIG",
         "AIRFLOW__LOGGING__COLORED_CONSOLE_LOG": "False",
     }
+    task_log_group_arn = os.environ.get("MWAA__LOGGING__AIRFLOW_TASK_LOG_GROUP_ARN")
+    if not task_log_group_arn:
+        return config
+    config.update({
+        # Fluent Bit ships logs/dag_processor to the DAG processing log group.
+        "AIRFLOW__LOGGING__BASE_LOG_FOLDER": "/usr/local/airflow/logs/task",
+        "AIRFLOW__LOGGING__DAG_PROCESSOR_CHILD_PROCESS_LOG_DIRECTORY": "/usr/local/airflow/logs/dag_processor",
+        # Task, trigger and callback logs go to the Task log group.
+        "AIRFLOW__LOGGING__REMOTE_LOGGING": "True",
+        "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": f"cloudwatch://{task_log_group_arn}",
+        # Use the execution role's credentials.
+        "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": "",
+        "AIRFLOW__LOGGING__DELETE_LOCAL_LOGS": "True",
+        "AIRFLOW__AWS__CLOUDWATCH_TASK_HANDLER_JSON_SERIALIZER": (
+            "airflow.providers.amazon.aws.log.cloudwatch_task_handler.json_serialize"
+        ),
+    })
+    return config
 
 
 @cache
@@ -496,6 +515,20 @@ def _get_opinionated_airflow_scheduler_config() -> Dict[str, str]:
     }
 
 
+def _get_opinionated_airflow_triggerer_config() -> Dict[str, str]:
+    """
+    Retrieve the environment variables for Airflow's "triggerer" configuration section.
+
+    This config can be overridden by the user.
+
+    :returns A dictionary containing the environment variables.
+    """
+    return {
+        # For Airflow 3.5+; 3.4.1 has no such option. The triggerer's stdout already goes to the Scheduler log group.
+        "AIRFLOW__TRIGGERER__WATCHER_LOG_TO_STDOUT": "False",
+    }
+
+
 def _get_opinionated_airflow_secrets_config() -> Dict[str, str]:
     """
     Retrieve the environment variables for Airflow's "secrets" configuration section.
@@ -588,6 +621,7 @@ def get_opinionated_airflow_config() -> Dict[str, str]:
         **_get_opinionated_airflow_core_config(),
         **_get_opinionated_airflow_api_config(),
         **_get_opinionated_airflow_scheduler_config(),
+        **_get_opinionated_airflow_triggerer_config(),
         **_get_opinionated_airflow_secrets_config(),
         **_get_opinionated_airflow_usage_data_config(),
         **_get_opinionated_airflow_db_config(),
