@@ -64,9 +64,9 @@ def test_warning_with_stacklevel_2_points_at_the_dag_file(write_dag, dags_folder
 
 def test_warning_raised_outside_the_dag_file_is_reported_against_the_dag_file(write_dag, dags_folder):
     """
-    A warning raised in an imported helper is reported against the DAG file, as Airflow 3.4.0 does.
+    A warning raised in an imported helper is reported against the DAG file, as Airflow 3.4.1 does.
 
-    From Airflow 3.4.0 the DAG importer records each warning against the DAG definition and
+    From Airflow 3.4.1 the DAG importer records each warning against the DAG definition and
     drops the file the warning came from, keeping only its line number. The line number is
     the helper's (line 4 of noisy_helper.py), not a line of the DAG file.
     """

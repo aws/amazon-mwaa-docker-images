@@ -26,7 +26,7 @@ def test_each_worker_sees_shared_helper_warnings(write_dag, dags_folder):
     """
     A helper imported by two DAG files warns for both, because each worker imports it fresh.
 
-    Airflow 3.4.0 records the warning against each DAG file, with the helper's line number.
+    Airflow 3.4.1 records the warning against each DAG file, with the helper's line number.
     """
     write_dag("shared_helper.py", '"""Helper."""\nimport warnings\n\nwarnings.warn("shared helper", DeprecationWarning)\n')
     for name in ("first.py", "second.py"):

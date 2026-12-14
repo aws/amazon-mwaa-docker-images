@@ -1,5 +1,5 @@
 """
-Airflow 3.4.0 specifics for the test-dags command.
+Airflow 3.4.1 specifics for the test-dags command.
 
 Everything in mwaa.validation that depends on the Airflow version lives in this
 module. The other modules are the same in every image.

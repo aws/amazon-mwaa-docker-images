@@ -1,4 +1,4 @@
-"""Tests for mwaa.validation.compat on Airflow 3.4.0."""
+"""Tests for mwaa.validation.compat on Airflow 3.4.1."""
 
 import importlib
 import inspect
