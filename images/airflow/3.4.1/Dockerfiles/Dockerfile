@@ -4,7 +4,7 @@
 # instead.
 #
 
-FROM localhost/amazon-mwaa-docker-images/airflow:3.4.0-base
+FROM localhost/amazon-mwaa-docker-images/airflow:3.4.1-base
 
 USER airflow
 
