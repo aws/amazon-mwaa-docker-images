@@ -3,7 +3,7 @@
 # running repository scripts and maintenance tasks, such as generating
 # Dockerfiles, linting, testing, and other scripts that help ensure code
 # quality.
-diff-cover==11.0.5
+diff-cover==12.0.0
 Jinja2==3.1.6
 MarkupSafe==3.0.4
 nodeenv==1.12.0
