@@ -6,6 +6,7 @@ Reconcile Airflow teams (multi-team mode) with ``TEAM_NAMES`` during ``migrate-d
 * Listed teams that don't exist are created (``airflow teams create``).
 * Existing teams that aren't listed are deleted, with the resources they own
   (see ``mwaa.database.delete_teams``).
+* Missing default team pools are then created (``airflow teams sync``).
 
 An empty ``TEAM_NAMES`` deletes nothing. Deleting all teams requires
 ``DELETE_ALL_TEAMS=true`` with an empty ``TEAM_NAMES``.
@@ -137,6 +138,12 @@ async def _delete_teams(teams: list[str], environ: dict[str, str]) -> None:
     )
 
 
+async def _sync_teams(environ: dict[str, str]) -> None:
+    """Create missing default team pools via the Airflow CLI."""
+    logger.info("Syncing teams to create missing default team pools.")
+    await run_command("airflow teams sync", env=environ)
+
+
 async def reconcile_teams(environ: dict[str, str]) -> None:
     """
     Make Airflow's teams match ``TEAM_NAMES``.
@@ -203,6 +210,11 @@ async def _reconcile_teams_with_lock(desired_teams: list[str], environ: dict[str
     teams_to_delete = sorted(existing_teams - desired_set)
     if teams_to_delete:
         await _delete_teams(teams_to_delete, environ)
+
+    # Airflow 3.4 runs team tasks in default_pool_<team>, which `teams create`
+    # only makes for new teams. Teams that existed before an upgrade need sync.
+    if desired_teams:
+        await _sync_teams(environ)
 
 
 def _main() -> None:
