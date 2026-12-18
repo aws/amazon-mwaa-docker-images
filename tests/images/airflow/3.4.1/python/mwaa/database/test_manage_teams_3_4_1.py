@@ -176,7 +176,7 @@ async def test_reconcile_teams_takes_db_lock_when_configured():
         mock_connect.assert_called_once()
         assert mock_obtain.call_args.args[1] == 9012
         mock_release.assert_called_once()
-        mock_cmd.assert_not_called()
+        assert [c.args[0] for c in mock_cmd.call_args_list] == ["airflow teams sync"]
 
 
 @pytest.mark.asyncio
@@ -222,7 +222,8 @@ async def test_reconcile_teams_creates_missing_only(mock_db_lock):
         assert "airflow teams create team_c" in calls
         assert "airflow teams create team_b" not in calls
         assert not any("delete" in c for c in calls)
-        assert len(calls) == 2
+        assert calls[-1] == "airflow teams sync"
+        assert len(calls) == 3
 
 
 @pytest.mark.asyncio
@@ -239,7 +240,10 @@ async def test_reconcile_teams_deletes_excluded(mock_db_lock):
 
         calls = [c.args[0] for c in mock_cmd.call_args_list]
         # All excluded teams are deleted by a single delete_teams process.
-        assert calls == ["python3 -m mwaa.database.delete_teams team_b team_c"]
+        assert calls == [
+            "python3 -m mwaa.database.delete_teams team_b team_c",
+            "airflow teams sync",
+        ]
 
 
 @pytest.mark.asyncio
@@ -258,6 +262,7 @@ async def test_reconcile_teams_create_and_delete_together(mock_db_lock):
         assert calls == [
             "airflow teams create team_new",
             "python3 -m mwaa.database.delete_teams team_old",
+            "airflow teams sync",
         ]
 
 
@@ -278,8 +283,8 @@ async def test_reconcile_teams_noop_when_var_empty(mock_db_lock, raw):
 
 
 @pytest.mark.asyncio
-async def test_reconcile_teams_fully_reconciled_noop(mock_db_lock):
-    """Desired list exactly matches existing teams -> no create/delete calls."""
+async def test_reconcile_teams_fully_reconciled_only_syncs(mock_db_lock):
+    """Desired list matches existing teams -> no create/delete, but sync creates any missing pools."""
     environ = {
         "USE_MULTI_TEAM": "true",
         "TEAM_NAMES": "team_a,team_b",
@@ -288,7 +293,7 @@ async def test_reconcile_teams_fully_reconciled_noop(mock_db_lock):
                return_value={"team_a", "team_b"}), \
             patch('mwaa.database.manage_teams.run_command') as mock_cmd:
         await reconcile_teams(environ)
-        mock_cmd.assert_not_called()
+        assert [c.args[0] for c in mock_cmd.call_args_list] == ["airflow teams sync"]
 
 
 @pytest.mark.asyncio
@@ -343,6 +348,27 @@ async def test_reconcile_teams_delete_failure_propagates(mock_db_lock):
 
 
 @pytest.mark.asyncio
+async def test_reconcile_teams_sync_failure_propagates(mock_db_lock):
+    """A failing sync fails migrate-db, so tasks aren't left on a missing team pool."""
+    environ = {
+        "USE_MULTI_TEAM": "true",
+        "TEAM_NAMES": "team_a",
+    }
+
+    async def mock_run_command(cmd, env=None, **kwargs):
+        if cmd == "airflow teams sync":
+            raise RuntimeError("sync failed")
+        return 0
+
+    with patch('mwaa.database.manage_teams._list_existing_teams',
+               return_value={"team_a"}), \
+            patch('mwaa.database.manage_teams.run_command',
+                  side_effect=mock_run_command):
+        with pytest.raises(RuntimeError, match="sync failed"):
+            await reconcile_teams(environ)
+
+
+@pytest.mark.asyncio
 async def test_reconcile_teams_quotes_shell_special_characters(mock_db_lock):
     """Team names are shell-quoted, so special characters can't inject commands.
 
@@ -361,6 +387,7 @@ async def test_reconcile_teams_quotes_shell_special_characters(mock_db_lock):
         assert calls == [
             "airflow teams create 'team a;rm -rf /'",
             "python3 -m mwaa.database.delete_teams 'old $(whoami)'",
+            "airflow teams sync",
         ]
 
 
@@ -380,6 +407,7 @@ async def test_reconcile_teams_names_are_case_sensitive(mock_db_lock):
         assert calls == [
             "airflow teams create Team_A",
             "python3 -m mwaa.database.delete_teams team_a",
+            "airflow teams sync",
         ]
 
 
