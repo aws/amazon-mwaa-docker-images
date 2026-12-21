@@ -420,8 +420,8 @@ giflib-5.2.1: MIT
 dejavu-serif-fonts-2.37: Bitstream Vera and Public Domain
 chkconfig-1.15: GPLv2
 alsa-lib-1.2.7.2: LGPLv2+
-java-17-amazon-corretto-headless-17.0.19+10: ASL 1.1 and ASL 2.0 and BSD and BSD with advertising and GPL+ and GPLv2 and GPLv2 with exceptions and IJG and LGPLv2+ and MIT and MPLv2.0 and Public Domain and W3C and zlib and ISC and FTL and RSA.
-java-17-amazon-corretto-17.0.19+10: ASL 1.1 and ASL 2.0 and BSD and BSD with advertising and GPL+ and GPLv2 and GPLv2 with exceptions and IJG and LGPLv2+ and MIT and MPLv2.0 and Public Domain and W3C and zlib and ISC and FTL and RSA.
+java-25-amazon-corretto-headless-25.0.3+9: ASL 1.1 and ASL 2.0 and BSD and BSD with advertising and GPL+ and GPLv2 and GPLv2 with exceptions and IJG and LGPLv2+ and MIT and MPLv2.0 and Public Domain and W3C and zlib and ISC and FTL and RSA.
+java-25-amazon-corretto-25.0.3+9: ASL 1.1 and ASL 2.0 and BSD and BSD with advertising and GPL+ and GPLv2 and GPLv2 with exceptions and IJG and LGPLv2+ and MIT and MPLv2.0 and Public Domain and W3C and zlib and ISC and FTL and RSA.
 ngtcp2-1.21.0: MIT
 ngtcp2-devel-1.21.0: MIT
 ngtcp2-crypto-ossl-1.21.0: MIT
