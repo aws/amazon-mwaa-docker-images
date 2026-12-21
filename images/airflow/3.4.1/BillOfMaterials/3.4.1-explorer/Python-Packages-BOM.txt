@@ -3,7 +3,7 @@ Deprecated
 3.0.1
 MIT
 https://github.com/laurent-laporte-pro/deprecated
-/usr/local/airflow/.local/lib/python3.12/site-packages/deprecated-3.0.1.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/deprecated-3.0.1.dist-info/licenses/LICENSE.md
 The MIT License (MIT)
 
 Copyright (c) 2017 Laurent LAPORTE
@@ -33,7 +33,7 @@ Flask
 3.1.3
 BSD-3-Clause
 https://github.com/pallets/flask/
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask-3.1.3.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask-3.1.3.dist-info/licenses/LICENSE.txt
 Copyright 2010 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ Flask-JWT-Extended
 4.7.4
 MIT License
 https://github.com/vimalloc/flask-jwt-extended
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_jwt_extended-4.7.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_jwt_extended-4.7.4.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2016 Lily Acadia Gilbert
@@ -100,7 +100,7 @@ Flask-Limiter
 4.1.1
 MIT
 https://flask-limiter.readthedocs.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_limiter-4.1.1.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_limiter-4.1.1.dist-info/licenses/LICENSE.txt
 Copyright (c) 2023 Ali-Akber Saifee
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -129,7 +129,7 @@ Flask-Login
 0.6.3
 MIT License
 https://github.com/maxcountryman/flask-login
-/usr/local/airflow/.local/lib/python3.12/site-packages/Flask_Login-0.6.3.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/Flask_Login-0.6.3.dist-info/LICENSE
 Copyright (c) 2011 Matthew Frazier
 
 Permission is hereby granted, free of charge, to any person
@@ -160,7 +160,7 @@ Flask-SQLAlchemy
 3.1.1
 BSD License
 https://flask-sqlalchemy.palletsprojects.com
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_sqlalchemy-3.1.1.dist-info/LICENSE.rst
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_sqlalchemy-3.1.1.dist-info/LICENSE.rst
 Copyright 2010 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -197,7 +197,7 @@ Flask-Session
 0.8.0
 BSD License
 https://flask-session.readthedocs.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_session-0.8.0.dist-info/LICENSE.rst
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_session-0.8.0.dist-info/LICENSE.rst
 Copyright 2014 Pallets Community Ecosystem
 
 Redistribution and use in source and binary forms, with or without
@@ -234,7 +234,7 @@ Flask-WTF
 1.3.0
 BSD License
 https://flask-wtf.readthedocs.io/
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_wtf-1.3.0.dist-info/licenses/LICENSE.rst
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_wtf-1.3.0.dist-info/licenses/LICENSE.rst
 Copyright 2010 WTForms
 
 Redistribution and use in source and binary forms, with or without
@@ -271,7 +271,7 @@ Jinja2
 3.1.6
 BSD License
 https://github.com/pallets/jinja/
-/usr/local/airflow/.local/lib/python3.12/site-packages/jinja2-3.1.6.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/jinja2-3.1.6.dist-info/licenses/LICENSE.txt
 Copyright 2007 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -308,7 +308,7 @@ Mako
 1.4.3
 MIT
 https://www.makotemplates.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/mako-1.4.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/mako-1.4.3.dist-info/licenses/LICENSE
 Copyright 2006-2026 the Mako authors and contributors <see AUTHORS file>.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -336,7 +336,7 @@ MarkupSafe
 3.0.4
 BSD-3-Clause
 https://github.com/pallets/markupsafe/
-/usr/local/airflow/.local/lib/python3.12/site-packages/markupsafe-3.0.4.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/markupsafe-3.0.4.dist-info/licenses/LICENSE.txt
 Copyright 2010 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -373,7 +373,7 @@ PyAthena
 4.4.0
 MIT
 https://pyathena.dev/
-/usr/local/airflow/.local/lib/python3.12/site-packages/pyathena-4.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pyathena-4.4.0.dist-info/licenses/LICENSE
 Copyright 2017 The PyAthena authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -523,13 +523,13 @@ They include:
 The classification of each file is recorded in
 https://github.com/pyathena-dev/PyAthena/issues/790.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/pyathena-4.4.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pyathena-4.4.0.dist-info/licenses/NOTICE
 
 PyJWT
 2.15.1
 MIT
 https://github.com/jpadilla/pyjwt
-/usr/local/airflow/.local/lib/python3.12/site-packages/pyjwt-2.15.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pyjwt-2.15.1.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2015-2022 José Padilla
@@ -559,7 +559,7 @@ PyYAML
 6.0.4
 MIT License
 https://pyyaml.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/pyyaml-6.0.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pyyaml-6.0.4.dist-info/licenses/LICENSE
 Copyright (c) 2017-2021 Ingy döt Net
 Copyright (c) 2006-2016 Kirill Simonov
 
@@ -588,7 +588,7 @@ Pygments
 2.21.0
 BSD-2-Clause
 https://pygments.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
 Copyright (c) 2006-2022 by the respective authors (see AUTHORS file).
 All rights reserved.
 
@@ -619,10 +619,10 @@ UNKNOWN
 UNKNOWN
 
 SQLAlchemy
-2.0.59
+2.1.10
 MIT
 https://www.sqlalchemy.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/sqlalchemy-2.0.59.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sqlalchemy-2.1.10.dist-info/licenses/LICENSE
 Copyright 2005-2026 SQLAlchemy authors and contributors <see AUTHORS file>.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -650,7 +650,7 @@ SQLAlchemy-Utils
 0.43.0
 BSD-3-Clause
 https://github.com/kvesteri/sqlalchemy-utils
-/usr/local/airflow/.local/lib/python3.12/site-packages/sqlalchemy_utils-0.43.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sqlalchemy_utils-0.43.0.dist-info/licenses/LICENSE
 Copyright (c) 2012, Konsta Vesterinen
 
 All rights reserved.
@@ -686,7 +686,7 @@ WTForms
 3.3.2
 BSD License
 https://wtforms.readthedocs.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/wtforms-3.3.2.dist-info/licenses/LICENSE.rst
+/usr/local/airflow/.local/lib/python3.14/site-packages/wtforms-3.3.2.dist-info/licenses/LICENSE.rst
 Copyright 2008 WTForms
 
 Redistribution and use in source and binary forms, with or without
@@ -723,7 +723,7 @@ Werkzeug
 3.1.9
 BSD-3-Clause
 https://github.com/pallets/werkzeug/
-/usr/local/airflow/.local/lib/python3.12/site-packages/werkzeug-3.1.9.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/werkzeug-3.1.9.dist-info/licenses/LICENSE.txt
 Copyright 2007 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -760,7 +760,7 @@ a2wsgi
 1.10.11
 Apache-2.0
 https://github.com/abersheeran/a2wsgi
-/usr/local/airflow/.local/lib/python3.12/site-packages/a2wsgi-1.10.11.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/a2wsgi-1.10.11.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -970,7 +970,7 @@ aiobotocore
 3.10.0
 Apache-2.0
 https://github.com/aio-libs/aiobotocore
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiobotocore-3.10.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiobotocore-3.10.0.dist-info/licenses/LICENSE
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -1180,7 +1180,7 @@ aiohappyeyeballs
 2.7.1
 Python Software Foundation License
 https://github.com/aio-libs/aiohappyeyeballs
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiohappyeyeballs-2.7.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiohappyeyeballs-2.7.1.dist-info/licenses/LICENSE
 A. HISTORY OF THE SOFTWARE
 ==========================
 
@@ -1468,7 +1468,7 @@ aiohttp
 3.14.5
 Apache-2.0 AND MIT
 https://github.com/aio-libs/aiohttp
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiohttp-3.14.5.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiohttp-3.14.5.dist-info/licenses/LICENSE.txt
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -1678,7 +1678,7 @@ aioitertools
 0.13.0
 MIT
 https://aioitertools.omnilib.dev/en/latest/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/aioitertools-0.13.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/aioitertools-0.13.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022 Amethyst Reese
@@ -1708,7 +1708,7 @@ aiosignal
 1.4.0
 Apache Software License
 https://github.com/aio-libs/aiosignal
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiosignal-1.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiosignal-1.4.0.dist-info/licenses/LICENSE
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -1918,7 +1918,7 @@ aiosmtplib
 5.1.3
 MIT
 https://github.com/cole/aiosmtplib/blob/main/CHANGELOG.rst
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiosmtplib-5.1.3.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiosmtplib-5.1.3.dist-info/licenses/LICENSE.txt
 The MIT License (MIT)
 
 Copyright (c) 2022 Cole Maclean
@@ -1947,7 +1947,7 @@ aiosqlite
 0.22.1
 MIT License
 https://aiosqlite.omnilib.dev
-/usr/local/airflow/.local/lib/python3.12/site-packages/aiosqlite-0.22.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/aiosqlite-0.22.1.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022 Amethyst Reese
@@ -1977,7 +1977,7 @@ alembic
 1.20.1
 MIT
 https://alembic.sqlalchemy.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/alembic-1.20.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/alembic-1.20.1.dist-info/licenses/LICENSE
 Copyright 2009-2026 Michael Bayer.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -2005,7 +2005,7 @@ amqp
 5.4.2
 BSD License
 http://github.com/celery/py-amqp
-/usr/local/airflow/.local/lib/python3.12/site-packages/amqp-5.4.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/amqp-5.4.2.dist-info/licenses/LICENSE
 Copyright (c) 2015-2016 Ask Solem & contributors.  All rights reserved.
 Copyright (c) 2012-2014 GoPivotal, Inc.  All rights reserved.
 Copyright (c) 2009, 2010, 2011, 2012 Ask Solem, and individual contributors.  All rights reserved.
@@ -2061,7 +2061,7 @@ annotated-doc
 0.0.7
 MIT
 https://github.com/fastapi/annotated-doc
-/usr/local/airflow/.local/lib/python3.12/site-packages/annotated_doc-0.0.7.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/annotated_doc-0.0.7.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2025 Sebastián Ramírez
@@ -2091,7 +2091,7 @@ annotated-types
 0.8.0
 MIT
 https://github.com/annotated-types/annotated-types
-/usr/local/airflow/.local/lib/python3.12/site-packages/annotated_types-0.8.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/annotated_types-0.8.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2022 the contributors
@@ -2121,7 +2121,7 @@ anyio
 4.16.0
 MIT
 https://anyio.readthedocs.io/en/stable/versionhistory.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/anyio-4.16.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/anyio-4.16.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2018 Alex Grönholm
@@ -2150,7 +2150,7 @@ apache-airflow
 3.4.1
 Apache-2.0
 https://airflow.apache.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow-3.4.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow-3.4.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -2379,13 +2379,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow-3.4.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow-3.4.1.dist-info/licenses/NOTICE
 
 apache-airflow-core
 3.4.1
 Apache-2.0
 https://airflow.apache.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_core-3.4.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_core-3.4.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -2671,13 +2671,13 @@ This product contains 'Monaco Editor' developed by Microsoft Corporation.
 
 * Copyright (c) 2016 - present Microsoft Corporation
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_core-3.4.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_core-3.4.1.dist-info/licenses/NOTICE
 
 apache-airflow-providers-amazon
 9.42.0
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-amazon/9.42.0/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_amazon-9.42.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_amazon-9.42.0.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -2886,13 +2886,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_amazon-9.42.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_amazon-9.42.0.dist-info/licenses/NOTICE
 
 apache-airflow-providers-celery
 4.0.1
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-celery/4.0.1/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_celery-4.0.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_celery-4.0.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3101,13 +3101,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_celery-4.0.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_celery-4.0.1.dist-info/licenses/NOTICE
 
 apache-airflow-providers-common-compat
 1.23.1
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-common-compat/1.23.1/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_compat-1.23.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_compat-1.23.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3316,13 +3316,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_compat-1.23.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_compat-1.23.1.dist-info/licenses/NOTICE
 
 apache-airflow-providers-common-io
 1.11.2
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-common-io/1.11.2/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_io-1.11.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_io-1.11.2.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3531,13 +3531,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_io-1.11.2.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_io-1.11.2.dist-info/licenses/NOTICE
 
 apache-airflow-providers-common-sql
 3.2.0
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-common-sql/3.2.0/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_sql-3.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_sql-3.2.0.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3746,13 +3746,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_common_sql-3.2.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_common_sql-3.2.0.dist-info/licenses/NOTICE
 
 apache-airflow-providers-duckdb
 0.2.1
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-duckdb/0.2.1/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/airflow/providers/duckdb/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/airflow/providers/duckdb/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3961,13 +3961,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_duckdb-0.2.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_duckdb-0.2.1.dist-info/licenses/NOTICE
 
 apache-airflow-providers-fab
 3.12.0
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-fab/3.12.0/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/airflow/providers/3rd-party-licenses/LICENSES-ui.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/airflow/providers/3rd-party-licenses/LICENSES-ui.txt
 Apache Airflow
 Copyright 2016-2023 The Apache Software Foundation
 
@@ -4046,13 +4046,13 @@ This product contains a modified portion of 'Flask App Builder' developed by Dan
 
 * Copyright 2013, Daniel Vaz Gaspar
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_fab-3.12.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_fab-3.12.0.dist-info/licenses/NOTICE
 
 apache-airflow-providers-http
 6.4.1
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-http/6.4.1/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_http-6.4.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_http-6.4.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4261,13 +4261,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_http-6.4.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_http-6.4.1.dist-info/licenses/NOTICE
 
 apache-airflow-providers-postgres
 7.1.2
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-postgres/7.1.2/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_postgres-7.1.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_postgres-7.1.2.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4476,13 +4476,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_postgres-7.1.2.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_postgres-7.1.2.dist-info/licenses/NOTICE
 
 apache-airflow-providers-smtp
 3.2.2
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-smtp/3.2.2/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_smtp-3.2.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_smtp-3.2.2.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4691,13 +4691,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_smtp-3.2.2.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_smtp-3.2.2.dist-info/licenses/NOTICE
 
 apache-airflow-providers-standard
 1.22.1
 Apache-2.0
 https://airflow.apache.org/docs/apache-airflow-providers-standard/1.22.1/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_standard-1.22.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_standard-1.22.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4906,13 +4906,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_providers_standard-1.22.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_providers_standard-1.22.1.dist-info/licenses/NOTICE
 
 apache-airflow-task-sdk
 1.4.1
 Apache-2.0
 https://airflow.apache.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_task_sdk-1.4.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_task_sdk-1.4.1.dist-info/licenses/LICENSE
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -5121,13 +5121,13 @@ Copyright 2016-2026 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/apache_airflow_task_sdk-1.4.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apache_airflow_task_sdk-1.4.1.dist-info/licenses/NOTICE
 
 apispec
 6.10.1
 MIT
 https://github.com/marshmallow-code/apispec
-/usr/local/airflow/.local/lib/python3.12/site-packages/apispec-6.10.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/apispec-6.10.1.dist-info/licenses/LICENSE
 Copyright Steven Loria, Jérôme Lafréchoux, and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5155,7 +5155,7 @@ argcomplete
 3.8.0
 Apache Software License
 https://github.com/kislyuk/argcomplete
-/usr/local/airflow/.local/lib/python3.12/site-packages/argcomplete-3.8.0.dist-info/licenses/LICENSE.rst
+/usr/local/airflow/.local/lib/python3.14/site-packages/argcomplete-3.8.0.dist-info/licenses/LICENSE.rst
 
                                  Apache License
                            Version 2.0, January 2004
@@ -5339,13 +5339,13 @@ The argcomplete project is staffed by volunteers. If you are using this library 
 contribute to argcomplete development and maintenance using the "Sponsor" button on the argcomplete GitHub project page,
 https://github.com/kislyuk/argcomplete.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/argcomplete-3.8.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/argcomplete-3.8.0.dist-info/licenses/NOTICE
 
 arrow
 1.4.0
 Apache Software License
 https://github.com/arrow-py/arrow
-/usr/local/airflow/.local/lib/python3.12/site-packages/arrow-1.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/arrow-1.4.0.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -5555,7 +5555,7 @@ asgiref
 3.13.0
 BSD-3-Clause
 https://github.com/django/asgiref/
-/usr/local/airflow/.local/lib/python3.12/site-packages/asgiref-3.13.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/asgiref-3.13.0.dist-info/licenses/LICENSE
 Copyright (c) Django Software Foundation and individual contributors.
 All rights reserved.
 
@@ -5591,7 +5591,7 @@ asn1crypto
 1.5.1
 MIT License
 https://github.com/wbond/asn1crypto
-/usr/local/airflow/.local/lib/python3.12/site-packages/asn1crypto-1.5.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/asn1crypto-1.5.1.dist-info/LICENSE
 Copyright (c) 2015-2022 Will Bond <will@wbond.net>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -5619,7 +5619,7 @@ asyncpg
 0.32.0
 Apache-2.0
 UNKNOWN
-/usr/local/airflow/.local/lib/python3.12/site-packages/asyncpg-0.32.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/asyncpg-0.32.0.dist-info/licenses/LICENSE
 Copyright (C) 2016-present the asyncpg authors and contributors.
 
                                  Apache License
@@ -5832,7 +5832,7 @@ attrs
 26.1.0
 MIT
 https://www.attrs.org/en/stable/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/attrs-26.1.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/attrs-26.1.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2015 Hynek Schlawack and the attrs contributors
@@ -5862,7 +5862,7 @@ babel
 2.19.0
 BSD-3-Clause
 https://babel.pocoo.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/babel-2.19.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/babel-2.19.0.dist-info/licenses/LICENSE
 Copyright (c) 2013-2026 by the Babel Team, see AUTHORS for more information.
 
 Redistribution and use in source and binary forms, with or without
@@ -5898,7 +5898,7 @@ beautifulsoup4
 4.15.0
 MIT License
 https://www.crummy.com/software/BeautifulSoup/bs4/
-/usr/local/airflow/.local/lib/python3.12/site-packages/beautifulsoup4-4.15.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/beautifulsoup4-4.15.0.dist-info/licenses/LICENSE
 Beautiful Soup is made available under the MIT license:
 
  Copyright (c) Leonard Richardson
@@ -5938,7 +5938,7 @@ billiard
 4.3.2
 BSD License
 https://github.com/celery/billiard
-/usr/local/airflow/.local/lib/python3.12/site-packages/billiard-4.3.2.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/billiard-4.3.2.dist-info/licenses/LICENSE.txt
 Copyright (c) 2006-2008, R Oudkerk and Contributors
 
 All rights reserved.
@@ -5976,7 +5976,7 @@ blinker
 1.9.0
 MIT License
 https://github.com/pallets-eco/blinker/
-/usr/local/airflow/.local/lib/python3.12/site-packages/blinker-1.9.0.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/blinker-1.9.0.dist-info/LICENSE.txt
 Copyright 2010 Jason Kirtland
 
 Permission is hereby granted, free of charge, to any person obtaining a
@@ -6005,7 +6005,7 @@ boto3
 1.43.117
 Apache-2.0
 https://github.com/boto/boto3
-/usr/local/airflow/.local/lib/python3.12/site-packages/boto3-1.43.117.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/boto3-1.43.117.dist-info/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -6187,13 +6187,13 @@ https://github.com/boto/boto3
 boto3
 Copyright 2013-2017 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/boto3-1.43.117.dist-info/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/boto3-1.43.117.dist-info/NOTICE
 
 boto3-stubs
-1.44.23
+1.45.3
 MIT
 https://github.com/youtype/mypy_boto3_builder
-/usr/local/airflow/.local/lib/python3.12/site-packages/boto3_stubs-1.44.23.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/boto3_stubs-1.45.3.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2026 Vlad Emelianov
@@ -6222,7 +6222,7 @@ botocore
 1.43.117
 Apache-2.0
 https://github.com/boto/botocore
-/usr/local/airflow/.local/lib/python3.12/site-packages/botocore-1.43.117.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/botocore-1.43.117.dist-info/LICENSE.txt
 
                                  Apache License
                            Version 2.0, January 2004
@@ -6462,13 +6462,13 @@ one at http://mozilla.org/MPL/2.0/.
 
 ***** END LICENSE BLOCK *****
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/botocore-1.43.117.dist-info/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/botocore-1.43.117.dist-info/NOTICE
 
 botocore-stubs
 1.43.126
 MIT
 https://github.com/youtype/botocore-stubs
-/usr/local/airflow/.local/lib/python3.12/site-packages/botocore_stubs-1.43.126.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/botocore_stubs-1.43.126.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022 Vlad Emelianov
@@ -6498,7 +6498,7 @@ cachelib
 0.17.2
 BSD-3-Clause
 https://github.com/pallets-eco/cachelib/
-/usr/local/airflow/.local/lib/python3.12/site-packages/cachelib-0.17.2.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/cachelib-0.17.2.dist-info/licenses/LICENSE.txt
 Copyright 2018 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -6535,7 +6535,7 @@ cachetools
 8.0.5
 MIT
 https://github.com/tkem/cachetools/
-/usr/local/airflow/.local/lib/python3.12/site-packages/cachetools-8.0.5.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cachetools-8.0.5.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2014-2026 Thomas Kemmer
@@ -6564,7 +6564,7 @@ cadwyn
 9.1.0
 MIT
 https://docs.cadwyn.dev
-/usr/local/airflow/.local/lib/python3.12/site-packages/cadwyn-9.1.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cadwyn-9.1.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2023 Stanislav Zmiev
@@ -6594,7 +6594,7 @@ cadwyn-core
 9.1.0
 MIT
 https://docs.cadwyn.dev
-/usr/local/airflow/.local/lib/python3.12/site-packages/cadwyn_core-9.1.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cadwyn_core-9.1.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2023 Stanislav Zmiev
@@ -6624,7 +6624,7 @@ celery
 5.6.3
 BSD-3-Clause
 https://docs.celeryq.dev/
-/usr/local/airflow/.local/lib/python3.12/site-packages/celery-5.6.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/celery-5.6.3.dist-info/licenses/LICENSE
 Copyright (c) 2017-2026 Asif Saif Uddin, core team & contributors. All rights reserved.
 Copyright (c) 2015-2016 Ask Solem & contributors. All rights reserved.
 Copyright (c) 2012-2014 GoPivotal, Inc.  All rights reserved.
@@ -6688,7 +6688,7 @@ certifi
 2026.11.20
 Mozilla Public License 2.0 (MPL 2.0)
 https://github.com/certifi/python-certifi
-/usr/local/airflow/.local/lib/python3.12/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
 This package contains a modified version of ca-bundle.crt:
 
 ca-bundle.crt -- Bundle of CA Root Certificates
@@ -6717,7 +6717,7 @@ cffi
 2.1.1
 MIT-0
 https://cffi.readthedocs.io/en/latest/whatsnew.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/cffi-2.1.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cffi-2.1.1.dist-info/licenses/LICENSE
 
 Except when otherwise stated (look for LICENSE files in directories or
 information at the beginning of each file) all software and
@@ -6749,7 +6749,7 @@ charset-normalizer
 3.5.3
 MIT
 https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
-/usr/local/airflow/.local/lib/python3.12/site-packages/charset_normalizer-3.5.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/charset_normalizer-3.5.3.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2025 TAHRI Ahmed R.
@@ -6779,7 +6779,7 @@ click
 8.5.1
 BSD-3-Clause
 https://github.com/pallets/click/
-/usr/local/airflow/.local/lib/python3.12/site-packages/click-8.5.1.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/click-8.5.1.dist-info/licenses/LICENSE.txt
 Copyright 2014 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -6816,7 +6816,7 @@ click-didyoumean
 0.3.1
 MIT License
 https://github.com/click-contrib/click-didyoumean
-/usr/local/airflow/.local/lib/python3.12/site-packages/click_didyoumean-0.3.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/click_didyoumean-0.3.1.dist-info/LICENSE
 Copyright (c) 2016 Timo Furrer
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -6844,7 +6844,7 @@ click-plugins
 1.1.1.2
 BSD License
 https://github.com/click-contrib/click-plugins
-/usr/local/airflow/.local/lib/python3.12/site-packages/click_plugins-1.1.1.2.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/click_plugins-1.1.1.2.dist-info/licenses/LICENSE.txt
 New BSD License
 
 Copyright (c) 2015-2025, Kevin D. Wurster, Sean C. Gillies
@@ -6881,7 +6881,7 @@ click-repl
 0.4.1
 MIT
 https://github.com/click-contrib/click-repl
-/usr/local/airflow/.local/lib/python3.12/site-packages/click_repl-0.4.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/click_repl-0.4.1.dist-info/licenses/LICENSE
 Copyright (c) 2014-2015 Markus Unterwaditzer & contributors.
 Copyright (c) 2016-2026 Asif Saif Uddin & contributors.
 
@@ -6910,7 +6910,7 @@ colorama
 0.4.6
 BSD License
 https://github.com/tartley/colorama
-/usr/local/airflow/.local/lib/python3.12/site-packages/colorama-0.4.6.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/colorama-0.4.6.dist-info/licenses/LICENSE.txt
 Copyright (c) 2010 Jonathan Hartley
 All rights reserved.
 
@@ -6946,7 +6946,7 @@ colorlog
 6.12.0
 MIT License
 https://github.com/borntyping/python-colorlog
-/usr/local/airflow/.local/lib/python3.12/site-packages/colorlog-6.12.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/colorlog-6.12.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2012-2021 Sam Clements <sam@borntyping.co.uk>
@@ -6975,7 +6975,7 @@ cron_descriptor
 2.3.12
 MIT
 https://github.com/Salamek/cron-descriptor
-/usr/local/airflow/.local/lib/python3.12/site-packages/cron_descriptor-2.3.12.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cron_descriptor-2.3.12.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2016 Adam Schubert
@@ -7005,7 +7005,7 @@ croniter
 7.0.0
 MIT
 https://github.com/pallets-eco/croniter
-/usr/local/airflow/.local/lib/python3.12/site-packages/croniter-7.0.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/croniter-7.0.0.dist-info/licenses/LICENSE
 Copyright (C) 2010-2012 Matsumoto Taichi
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -7020,7 +7020,7 @@ cryptography
 50.0.2
 Apache-2.0 OR BSD-3-Clause
 https://github.com/pyca/cryptography
-/usr/local/airflow/.local/lib/python3.12/site-packages/cryptography-50.0.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/cryptography-50.0.2.dist-info/licenses/LICENSE
 This software is made available under the terms of *either* of the licenses
 found in LICENSE.APACHE or LICENSE.BSD. Contributions to cryptography are made
 under the terms of *both* these licenses.
@@ -7032,7 +7032,7 @@ dill
 0.4.1
 BSD License
 https://github.com/uqfoundation/dill
-/usr/local/airflow/.local/lib/python3.12/site-packages/dill-0.4.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/dill-0.4.1.dist-info/LICENSE
 Copyright (c) 2004-2016 California Institute of Technology.
 Copyright (c) 2016-2026 The Uncertainty Quantification Foundation.
 All rights reserved.
@@ -7076,7 +7076,7 @@ distlib
 0.4.4
 Python Software Foundation License
 https://github.com/pypa/distlib
-/usr/local/airflow/.local/lib/python3.12/site-packages/distlib-0.4.4.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/distlib-0.4.4.dist-info/licenses/LICENSE.txt
 A. HISTORY OF THE SOFTWARE
 ==========================
 
@@ -7369,7 +7369,7 @@ dnspython
 2.9.2
 ISC
 https://www.dnspython.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/dnspython-2.9.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/dnspython-2.9.2.dist-info/licenses/LICENSE
 ISC License
 
 Copyright (C) Dnspython Contributors
@@ -7413,7 +7413,7 @@ duckdb
 2.0.1
 MIT License
 https://github.com/duckdb/duckdb-python
-/usr/local/airflow/.local/lib/python3.12/site-packages/duckdb-2.0.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/duckdb-2.0.1.dist-info/licenses/LICENSE
 Copyright 2018-2026 Stichting DuckDB Foundation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -7429,7 +7429,7 @@ email-validator
 2.4.0
 The Unlicense (Unlicense)
 https://github.com/JoshData/python-email-validator
-/usr/local/airflow/.local/lib/python3.12/site-packages/email_validator-2.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/email_validator-2.4.0.dist-info/licenses/LICENSE
 This is free and unencumbered software released into the public
 domain.
 
@@ -7465,7 +7465,7 @@ fastapi
 0.165.2
 MIT
 https://github.com/fastapi/fastapi
-/usr/local/airflow/.local/lib/python3.12/site-packages/fastapi-0.165.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/fastapi-0.165.2.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2018 Sebastián Ramírez
@@ -7495,7 +7495,7 @@ fastapi-cli
 0.0.34
 MIT
 https://github.com/fastapi/fastapi-cli
-/usr/local/airflow/.local/lib/python3.12/site-packages/fastapi_cli-0.0.34.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/fastapi_cli-0.0.34.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2024 Sebastián Ramírez
@@ -7525,7 +7525,7 @@ filelock
 4.3.3
 MIT
 https://github.com/tox-dev/filelock
-/usr/local/airflow/.local/lib/python3.12/site-packages/filelock-4.3.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/filelock-4.3.3.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2025 Bernát Gábor and contributors
@@ -7555,7 +7555,7 @@ flask-appbuilder
 5.2.2
 BSD License
 https://github.com/dpgaspar/flask-appbuilder/
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_appbuilder-5.2.2.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_appbuilder-5.2.2.dist-info/LICENSE
 Copyright (c) 2013, Daniel Vaz Gaspar
 All rights reserved.
 
@@ -7591,7 +7591,7 @@ flask-babel
 4.0.0
 BSD License
 https://github.com/python-babel/flask-babel
-/usr/local/airflow/.local/lib/python3.12/site-packages/flask_babel-4.0.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/flask_babel-4.0.0.dist-info/LICENSE
 Copyright (c) 2010 by Armin Ronacher.
 
 Some rights reserved.
@@ -7631,7 +7631,7 @@ flower
 2.2.0
 BSD License
 https://github.com/mher/flower
-/usr/local/airflow/.local/lib/python3.12/site-packages/flower-2.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/flower-2.2.0.dist-info/licenses/LICENSE
 Copyright (c) 2012, Mher Movsisyan and individual contributors.
 All rights reserved. 
 
@@ -7681,7 +7681,7 @@ Copyright (C) 2011 FURUHASHI Sadayuki
    limitations under the License.
 
 https://github.com/fluent/fluent-logger-python
-/usr/local/airflow/.local/lib/python3.12/site-packages/fluent_logger-0.11.1.dist-info/licenses/COPYING
+/usr/local/airflow/.local/lib/python3.14/site-packages/fluent_logger-0.11.1.dist-info/licenses/COPYING
 Copyright (C) 2011 FURUHASHI Sadayuki
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -7704,7 +7704,7 @@ frozenlist
 1.8.0
 Apache-2.0
 https://github.com/aio-libs/frozenlist
-/usr/local/airflow/.local/lib/python3.12/site-packages/frozenlist-1.8.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/frozenlist-1.8.0.dist-info/licenses/LICENSE
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -7914,7 +7914,7 @@ fsspec
 2026.9.0
 BSD-3-Clause
 https://github.com/fsspec/filesystem_spec
-/usr/local/airflow/.local/lib/python3.12/site-packages/fsspec-2026.9.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/fsspec-2026.9.0.dist-info/licenses/LICENSE
 BSD 3-Clause License
 
 Copyright (c) 2018, Martin Durant
@@ -7952,7 +7952,7 @@ googleapis-common-protos
 1.76.0
 Apache-2.0
 https://github.com/googleapis/google-cloud-python/tree/main/packages/googleapis-common-protos
-/usr/local/airflow/.local/lib/python3.12/site-packages/googleapis_common_protos-1.76.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/googleapis_common_protos-1.76.0.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8163,7 +8163,7 @@ greenback
 1.3.0
 Apache Software License; MIT License
 https://github.com/oremanj/greenback
-/usr/local/airflow/.local/lib/python3.12/site-packages/greenback-1.3.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/greenback-1.3.0.dist-info/licenses/LICENSE
 This software is made available under the terms of *either* of the
 licenses found in LICENSE.APACHE2 or LICENSE.MIT. Contributions to are
 made under the terms of *both* these licenses.
@@ -8175,7 +8175,7 @@ greenlet
 3.5.6
 MIT AND PSF-2.0
 https://greenlet.readthedocs.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/greenlet-3.5.6.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/greenlet-3.5.6.dist-info/licenses/LICENSE
 The following files are derived from Stackless Python and are subject to the
 same license as Stackless Python:
 
@@ -8214,7 +8214,7 @@ grpcio
 1.86.0
 Apache-2.0
 https://grpc.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/grpcio-1.86.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/grpcio-1.86.0.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8846,7 +8846,7 @@ gunicorn
 27.0.1
 MIT
 https://gunicorn.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/gunicorn-27.0.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/gunicorn-27.0.1.dist-info/licenses/LICENSE
 2009-2026 (c) Benoît Chesneau <benoitc@gunicorn.org>
 2009-2015 (c) Paul J. Davis <paul.joseph.davis@gmail.com>
 
@@ -8878,7 +8878,7 @@ h11
 0.16.0
 MIT License
 https://github.com/python-hyper/h11
-/usr/local/airflow/.local/lib/python3.12/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
 The MIT License (MIT)
 
 Copyright (c) 2016 Nathaniel J. Smith <njs@pobox.com> and other contributors
@@ -8909,7 +8909,7 @@ httpcore
 1.0.9
 BSD-3-Clause
 https://www.encode.io/httpcore/
-/usr/local/airflow/.local/lib/python3.12/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
 Copyright © 2020, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
 
@@ -8945,7 +8945,7 @@ httpcore2
 2.18.0
 BSD-3-Clause
 https://github.com/pydantic/httpx2
-/usr/local/airflow/.local/lib/python3.12/site-packages/httpcore2-2.18.0.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/httpcore2-2.18.0.dist-info/licenses/LICENSE.md
 Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
 Copyright © 2020, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
@@ -8982,7 +8982,7 @@ httptools
 0.9.0
 MIT
 https://github.com/MagicStack/httptools
-/usr/local/airflow/.local/lib/python3.12/site-packages/httptools-0.9.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/httptools-0.9.0.dist-info/licenses/LICENSE
 The MIT License
 
 Copyright (c) 2015 MagicStack Inc.  http://magic.io
@@ -9012,7 +9012,7 @@ httpx
 0.28.1
 BSD License
 https://github.com/encode/httpx
-/usr/local/airflow/.local/lib/python3.12/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
 Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
 
@@ -9033,7 +9033,7 @@ httpx2
 2.18.0
 BSD-3-Clause
 https://github.com/pydantic/httpx2
-/usr/local/airflow/.local/lib/python3.12/site-packages/httpx2-2.18.0.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/httpx2-2.18.0.dist-info/licenses/LICENSE.md
 Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
 Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
@@ -9055,7 +9055,7 @@ humanize
 4.17.0
 MIT
 https://github.com/python-humanize/humanize
-/usr/local/airflow/.local/lib/python3.12/site-packages/humanize-4.17.0.dist-info/licenses/LICENCE
+/usr/local/airflow/.local/lib/python3.14/site-packages/humanize-4.17.0.dist-info/licenses/LICENCE
 Copyright (c) 2010-2020 Jason Moiron and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -9084,7 +9084,7 @@ idna
 3.21
 BSD-3-Clause
 https://github.com/kjd/idna
-/usr/local/airflow/.local/lib/python3.12/site-packages/idna-3.21.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/idna-3.21.dist-info/licenses/LICENSE.md
 BSD 3-Clause License
 
 Copyright (c) 2013-2026, Kim Davies and contributors.
@@ -9124,7 +9124,7 @@ importlib_metadata
 10.2.0
 Apache-2.0
 https://github.com/python/importlib_metadata
-/usr/local/airflow/.local/lib/python3.12/site-packages/importlib_metadata-10.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/importlib_metadata-10.2.0.dist-info/licenses/LICENSE
 Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
@@ -9206,7 +9206,7 @@ inflection
 0.6.1
 MIT
 https://github.com/jpvanhal/inflection
-/usr/local/airflow/.local/lib/python3.12/site-packages/inflection-0.6.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/inflection-0.6.1.dist-info/licenses/LICENSE
 Copyright (C) 2012-2020 Janne Vanhala
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9234,7 +9234,7 @@ isoduration
 20.11.0
 ISC License (ISCL)
 https://github.com/bolsote/isoduration
-/usr/local/airflow/.local/lib/python3.12/site-packages/isoduration-20.11.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/isoduration-20.11.0.dist-info/LICENSE
 Copyright (c) 2020 Víctor Muñoz <victorm@marshland.es>
 
 Permission to use, copy, modify, and distribute this software for any
@@ -9256,7 +9256,7 @@ itsdangerous
 2.2.0
 BSD License
 https://github.com/pallets/itsdangerous/
-/usr/local/airflow/.local/lib/python3.12/site-packages/itsdangerous-2.2.0.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/itsdangerous-2.2.0.dist-info/LICENSE.txt
 Copyright 2011 Pallets
 
 Redistribution and use in source and binary forms, with or without
@@ -9293,7 +9293,7 @@ jmespath
 1.1.0
 MIT License
 https://github.com/jmespath/jmespath.py
-/usr/local/airflow/.local/lib/python3.12/site-packages/jmespath-1.1.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/jmespath-1.1.0.dist-info/LICENSE
 MIT License
 
 Copyright (c) 2013 Amazon.com, Inc. or its affiliates.  All Rights Reserved
@@ -9323,7 +9323,7 @@ jsonpath-ng
 1.17.0
 Apache-2.0
 https://github.com/jsonpath-ng/jsonpath-ng
-/usr/local/airflow/.local/lib/python3.12/site-packages/jsonpath_ng-1.17.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/jsonpath_ng-1.17.0.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -9534,7 +9534,7 @@ jsonschema
 4.26.0
 MIT
 https://github.com/python-jsonschema/jsonschema
-/usr/local/airflow/.local/lib/python3.12/site-packages/jsonschema-4.26.0.dist-info/licenses/COPYING
+/usr/local/airflow/.local/lib/python3.14/site-packages/jsonschema-4.26.0.dist-info/licenses/COPYING
 Copyright (c) 2013 Julian Berman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9562,7 +9562,7 @@ jsonschema-specifications
 2025.9.1
 MIT
 https://github.com/python-jsonschema/jsonschema-specifications
-/usr/local/airflow/.local/lib/python3.12/site-packages/jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING
+/usr/local/airflow/.local/lib/python3.14/site-packages/jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING
 Copyright (c) 2022 Julian Berman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9590,7 +9590,7 @@ kombu
 5.6.2
 BSD-3-Clause
 https://kombu.readthedocs.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/kombu-5.6.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/kombu-5.6.2.dist-info/licenses/LICENSE
 Copyright (c) 2015-2016 Ask Solem & contributors.  All rights reserved.
 Copyright (c) 2012-2014 GoPivotal Inc & contributors.  All rights reserved.
 Copyright (c) 2009-2012, Ask Solem & contributors.  All rights reserved.
@@ -9625,7 +9625,7 @@ lazy-importer
 0.1.0
 Apache-2.0
 UNKNOWN
-/usr/local/airflow/.local/lib/python3.12/site-packages/lazy_importer-0.1.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/lazy_importer-0.1.0.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -9836,7 +9836,7 @@ lazy-object-proxy
 1.13.0
 BSD-2-Clause
 https://python-lazy-object-proxy.readthedocs.io/en/latest/changelog.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/lazy_object_proxy-1.13.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/lazy_object_proxy-1.13.0.dist-info/licenses/LICENSE
 BSD 2-Clause License
 
 Copyright (c) 2014-2026, Ionel Cristian Mărieș. All rights reserved.
@@ -9865,7 +9865,7 @@ libcst
 1.9.0
 MIT License
 https://github.com/Instagram/LibCST/blob/main/CHANGELOG.md
-/usr/local/airflow/.local/lib/python3.12/site-packages/libcst-1.9.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/libcst-1.9.0.dist-info/licenses/LICENSE
 All contributions towards LibCST are MIT licensed.
 
 Some Python files have been derived from the standard library and are therefore
@@ -9976,7 +9976,7 @@ limits
 5.8.0
 MIT
 https://limits.readthedocs.org
-/usr/local/airflow/.local/lib/python3.12/site-packages/limits-5.8.0.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/limits-5.8.0.dist-info/licenses/LICENSE.txt
 Copyright (c) 2023 Ali-Akber Saifee
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -10005,7 +10005,7 @@ linkify-it-py
 2.2.0
 MIT License
 https://github.com/tsutsu3/linkify-it-py
-/usr/local/airflow/.local/lib/python3.12/site-packages/linkify_it_py-2.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/linkify_it_py-2.2.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2020 tsutsu3
@@ -10071,7 +10071,7 @@ lxml
 6.2.1
 BSD-3-Clause
 https://lxml.de/
-/usr/local/airflow/.local/lib/python3.12/site-packages/lxml-6.2.1.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/lxml-6.2.1.dist-info/licenses/LICENSE.txt
 BSD 3-Clause License
 
 Copyright (c) 2004 Infrae. All rights reserved.
@@ -10111,7 +10111,7 @@ markdown-it-py
 4.3.0
 MIT License
 https://github.com/executablebooks/markdown-it-py
-/usr/local/airflow/.local/lib/python3.12/site-packages/markdown_it_py-4.3.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/markdown_it_py-4.3.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2020 ExecutableBookProject
@@ -10141,7 +10141,7 @@ marshmallow
 4.4.0
 MIT
 https://github.com/marshmallow-code/marshmallow
-/usr/local/airflow/.local/lib/python3.12/site-packages/marshmallow-4.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/marshmallow-4.4.0.dist-info/licenses/LICENSE
 Copyright Steven Loria and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -10195,13 +10195,13 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/marshmallow-4.4.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/marshmallow-4.4.0.dist-info/licenses/NOTICE
 
 marshmallow-sqlalchemy
 1.6.0
 MIT
 https://github.com/marshmallow-code/marshmallow-sqlalchemy
-/usr/local/airflow/.local/lib/python3.12/site-packages/marshmallow_sqlalchemy-1.6.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/marshmallow_sqlalchemy-1.6.0.dist-info/licenses/LICENSE
 Copyright Steven Loria and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -10229,7 +10229,7 @@ mdurl
 0.1.2
 MIT License
 https://github.com/executablebooks/mdurl
-/usr/local/airflow/.local/lib/python3.12/site-packages/mdurl-0.1.2.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/mdurl-0.1.2.dist-info/LICENSE
 Copyright (c) 2015 Vitaly Puzrin, Alex Kocharin.
 Copyright (c) 2021 Taneli Hukkinen
 
@@ -10284,7 +10284,7 @@ methodtools
 0.4.7
 BSD License
 https://github.com/youknowone/methodtools
-/usr/local/airflow/.local/lib/python3.12/site-packages/methodtools-0.4.7.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/methodtools-0.4.7.dist-info/LICENSE
 Copyright (c) 2019, Jeong YunWon <jeong+methodtools@youknowone.org>
 All rights reserved.
 
@@ -10319,7 +10319,7 @@ more-itertools
 11.2.1
 MIT
 https://github.com/more-itertools/more-itertools
-/usr/local/airflow/.local/lib/python3.12/site-packages/more_itertools-11.2.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/more_itertools-11.2.1.dist-info/licenses/LICENSE
 Copyright (c) 2012 Erik Rose
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -10347,7 +10347,7 @@ msgpack
 1.2.4
 Apache-2.0
 https://msgpack.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
+/usr/local/airflow/.local/lib/python3.14/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
 Copyright (C) 2008-2011 INADA Naoki <songofacandy@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -10370,7 +10370,7 @@ msgspec
 0.22.0
 BSD-3-Clause
 https://msgspec.dev
-/usr/local/airflow/.local/lib/python3.12/site-packages/msgspec-0.22.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/msgspec-0.22.0.dist-info/licenses/LICENSE
 Copyright (c) 2021, Jim Crist-Harif
 All rights reserved.
 
@@ -10406,7 +10406,7 @@ multidict
 7.2.1
 Apache-2.0
 https://github.com/aio-libs/multidict
-/usr/local/airflow/.local/lib/python3.12/site-packages/multidict-7.2.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/multidict-7.2.1.dist-info/licenses/LICENSE
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -10613,10 +10613,10 @@ UNKNOWN
 UNKNOWN
 
 mypy-boto3-logs
-1.44.0
+1.45.3
 MIT
 https://github.com/youtype/mypy_boto3_builder
-/usr/local/airflow/.local/lib/python3.12/site-packages/mypy_boto3_logs-1.44.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/mypy_boto3_logs-1.45.3.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2026 Vlad Emelianov
@@ -10642,10 +10642,10 @@ UNKNOWN
 UNKNOWN
 
 mypy-boto3-sqs
-1.44.0
+1.45.0
 MIT
 https://github.com/youtype/mypy_boto3_builder
-/usr/local/airflow/.local/lib/python3.12/site-packages/mypy_boto3_sqs-1.44.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/mypy_boto3_sqs-1.45.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2026 Vlad Emelianov
@@ -10674,7 +10674,7 @@ natsort
 8.4.0
 MIT License
 https://github.com/SethMMorton/natsort
-/usr/local/airflow/.local/lib/python3.12/site-packages/natsort-8.4.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/natsort-8.4.0.dist-info/LICENSE
 Copyright (c) 2012-2023 Seth M. Morton
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -10702,7 +10702,7 @@ opentelemetry-api
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_api-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_api-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -10912,7 +10912,7 @@ opentelemetry-exporter-http-transport
 0.67b1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-http-transport
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_http_transport-0.67b1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_http_transport-0.67b1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -11122,7 +11122,7 @@ opentelemetry-exporter-otlp
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_otlp-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_otlp-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -11332,7 +11332,7 @@ opentelemetry-exporter-otlp-common
 0.67b1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-common
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_otlp_common-0.67b1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_otlp_common-0.67b1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -11542,7 +11542,7 @@ opentelemetry-exporter-otlp-proto-common
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_otlp_proto_common-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_otlp_proto_common-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -11752,7 +11752,7 @@ opentelemetry-exporter-otlp-proto-grpc
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-grpc
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_otlp_proto_grpc-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_otlp_proto_grpc-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -11962,7 +11962,7 @@ opentelemetry-exporter-otlp-proto-http
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-http
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_exporter_otlp_proto_http-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_exporter_otlp_proto_http-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -12172,7 +12172,7 @@ opentelemetry-proto
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_proto-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_proto-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -12382,7 +12382,7 @@ opentelemetry-sdk
 1.46.1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_sdk-1.46.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_sdk-1.46.1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -12592,7 +12592,7 @@ opentelemetry-semantic-conventions
 0.67b1
 Apache-2.0
 https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
-/usr/local/airflow/.local/lib/python3.12/site-packages/opentelemetry_semantic_conventions-0.67b1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/opentelemetry_semantic_conventions-0.67b1.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -12811,7 +12811,7 @@ outcome
 1.3.0.post0
 Apache Software License; MIT License
 https://github.com/python-trio/outcome
-/usr/local/airflow/.local/lib/python3.12/site-packages/outcome-1.3.0.post0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/outcome-1.3.0.post0.dist-info/LICENSE
 This software is made available under the terms of *either* of the
 licenses found in LICENSE.APACHE2 or LICENSE.MIT. Contributions to are
 made under the terms of *both* these licenses.
@@ -12823,7 +12823,7 @@ packaging
 26.4
 Apache-2.0 OR BSD-2-Clause
 https://github.com/pypa/packaging
-/usr/local/airflow/.local/lib/python3.12/site-packages/packaging-26.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/packaging-26.4.dist-info/licenses/LICENSE
 This software is made available under the terms of *either* of the licenses
 found in LICENSE.APACHE or LICENSE.BSD. Contributions to this software is made
 under the terms of *both* these licenses.
@@ -12835,7 +12835,7 @@ pathlib_abc
 0.5.2
 Python Software Foundation License
 https://github.com/barneygale/pathlib-abc
-/usr/local/airflow/.local/lib/python3.12/site-packages/pathlib_abc-0.5.2.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/pathlib_abc-0.5.2.dist-info/licenses/LICENSE.txt
 1. This LICENSE AGREEMENT is between the Python Software Foundation
 ("PSF"), and the Individual or Organization ("Licensee") accessing and
 otherwise using this software ("Python") in source or binary form and
@@ -12888,7 +12888,7 @@ pathspec
 1.1.1
 Mozilla Public License 2.0 (MPL 2.0)
 https://python-path-specification.readthedocs.io/en/latest/index.html
-/usr/local/airflow/.local/lib/python3.12/site-packages/pathspec-1.1.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pathspec-1.1.1.dist-info/licenses/LICENSE
 Mozilla Public License Version 2.0
 ==================================
 
@@ -13270,7 +13270,7 @@ pendulum
 3.3.0
 MIT License
 https://pendulum.eustace.io
-/usr/local/airflow/.local/lib/python3.12/site-packages/pendulum-3.3.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pendulum-3.3.0.dist-info/licenses/LICENSE
 Copyright (c) 2015 Sébastien Eustace
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -13299,7 +13299,7 @@ platformdirs
 4.14.9
 MIT
 https://github.com/tox-dev/platformdirs
-/usr/local/airflow/.local/lib/python3.12/site-packages/platformdirs-4.14.9.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/platformdirs-4.14.9.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2010-202x The platformdirs developers
@@ -13329,7 +13329,7 @@ pluggy
 1.7.0
 MIT License
 https://github.com/pytest-dev/pluggy
-/usr/local/airflow/.local/lib/python3.12/site-packages/pluggy-1.7.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pluggy-1.7.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2015 holger krekel (rather uses bitbucket/hpk42)
@@ -13359,7 +13359,7 @@ prison
 0.2.1
 MIT License
 https://github.com/betodealmeida/python-rison
-/usr/local/airflow/.local/lib/python3.12/site-packages/prison-0.2.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/prison-0.2.1.dist-info/LICENSE
 Copyright 2019 Beto Dealmeida
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -13387,7 +13387,7 @@ prometheus_client
 0.26.0
 Apache-2.0 AND BSD-2-Clause
 https://github.com/prometheus/client_python
-/usr/local/airflow/.local/lib/python3.12/site-packages/prometheus_client-0.26.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/prometheus_client-0.26.0.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -13596,13 +13596,13 @@ Copyright 2015 The Prometheus Authors
 This product bundles decorator 4.0.10 which is available under a "2-clause BSD"
 license. For details, see prometheus_client/decorator.py.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/prometheus_client-0.26.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/prometheus_client-0.26.0.dist-info/licenses/NOTICE
 
 prompt_toolkit
 3.0.53
 BSD License
 https://github.com/prompt-toolkit/python-prompt-toolkit
-/usr/local/airflow/.local/lib/python3.12/site-packages/prompt_toolkit-3.0.53.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/prompt_toolkit-3.0.53.dist-info/licenses/LICENSE
 Copyright (c) 2014, Jonathan Slenders
 All rights reserved.
 
@@ -13638,7 +13638,7 @@ propcache
 0.5.4
 Apache-2.0
 https://github.com/aio-libs/propcache
-/usr/local/airflow/.local/lib/python3.12/site-packages/propcache-0.5.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/propcache-0.5.4.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -13856,13 +13856,13 @@ https://github.com/aio-libs/propcache
    See the License for the specific language governing permissions and
    limitations under the License.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/propcache-0.5.4.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/propcache-0.5.4.dist-info/licenses/NOTICE
 
 protobuf
 6.33.6
 3-Clause BSD License
 https://developers.google.com/protocol-buffers/
-/usr/local/airflow/.local/lib/python3.12/site-packages/protobuf-6.33.6.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/protobuf-6.33.6.dist-info/LICENSE
 Copyright 2008 Google Inc.  All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -13903,7 +13903,7 @@ psutil
 7.2.2
 BSD-3-Clause
 https://github.com/giampaolo/psutil
-/usr/local/airflow/.local/lib/python3.12/site-packages/psutil-7.2.2.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/psutil-7.2.2.dist-info/LICENSE
 BSD 3-Clause License
 
 Copyright (c) 2009, Jay Loden, Dave Daeschler, Giampaolo Rodola
@@ -13941,7 +13941,7 @@ psycopg
 3.3.9
 LGPL-3.0-only
 https://psycopg.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/psycopg-3.3.9.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/psycopg-3.3.9.dist-info/licenses/LICENSE.txt
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -14115,7 +14115,7 @@ psycopg-binary
 3.3.9
 LGPL-3.0-only
 https://psycopg.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/psycopg_binary-3.3.9.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/psycopg_binary-3.3.9.dist-info/licenses/LICENSE.txt
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -14289,7 +14289,7 @@ psycopg2
 2.9.13
 GNU Library or Lesser General Public License (LGPL)
 https://psycopg.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/psycopg2-2.9.13.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/psycopg2-2.9.13.dist-info/licenses/LICENSE
 psycopg2 and the LGPL
 ---------------------
 
@@ -14347,7 +14347,7 @@ psycopg2-binary
 2.9.13
 GNU Library or Lesser General Public License (LGPL)
 https://psycopg.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/psycopg2_binary-2.9.13.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/psycopg2_binary-2.9.13.dist-info/licenses/LICENSE
 psycopg2 and the LGPL
 ---------------------
 
@@ -14405,7 +14405,7 @@ pycparser
 3.12
 BSD-3-Clause
 https://github.com/eliben/pycparser
-/usr/local/airflow/.local/lib/python3.12/site-packages/pycparser-3.12.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pycparser-3.12.dist-info/licenses/LICENSE
 pycparser -- A C parser in Python
 
 Copyright (c) 2008-2027, Eli Bendersky
@@ -14441,7 +14441,7 @@ pycurl
 7.49.1
 LGPL-2.1-only OR MIT
 https://pycurl.github.io/
-/usr/local/airflow/.local/lib/python3.12/site-packages/pycurl-7.49.1.dist-info/licenses/COPYING-LGPL
+/usr/local/airflow/.local/lib/python3.14/site-packages/pycurl-7.49.1.dist-info/licenses/COPYING-LGPL
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999
 
@@ -14951,7 +14951,7 @@ pydantic
 2.14.4
 MIT
 https://github.com/pydantic/pydantic
-/usr/local/airflow/.local/lib/python3.12/site-packages/pydantic-2.14.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pydantic-2.14.4.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors.
@@ -14981,7 +14981,7 @@ pydantic-extra-types
 2.11.1
 MIT
 https://github.com/pydantic/pydantic-extra-types
-/usr/local/airflow/.local/lib/python3.12/site-packages/pydantic_extra_types-2.11.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pydantic_extra_types-2.11.1.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2023 Samuel Colvin and other contributors
@@ -15011,7 +15011,7 @@ pydantic-settings
 2.16.4
 MIT
 https://github.com/pydantic/pydantic-settings
-/usr/local/airflow/.local/lib/python3.12/site-packages/pydantic_settings-2.16.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pydantic_settings-2.16.4.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2022 Samuel Colvin and other contributors
@@ -15041,7 +15041,7 @@ pydantic_core
 2.50.5
 MIT
 https://github.com/pydantic
-/usr/local/airflow/.local/lib/python3.12/site-packages/pydantic_core-2.50.5.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pydantic_core-2.50.5.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2022 Samuel Colvin
@@ -15071,7 +15071,7 @@ pygtrie
 2.6.2
 Apache-2.0
 https://github.com/mina86/pygtrie
-/usr/local/airflow/.local/lib/python3.12/site-packages/pygtrie-2.6.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/pygtrie-2.6.2.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -15282,7 +15282,7 @@ python-daemon
 3.1.2
 Apache Software License
 https://pagure.io/python-daemon/
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_daemon-3.1.2.dist-info/LICENSE.ASF-2
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_daemon-3.1.2.dist-info/LICENSE.ASF-2
 
                                  Apache License
                            Version 2.0, January 2004
@@ -15493,7 +15493,7 @@ python-dateutil
 2.9.0.post0
 Apache Software License; BSD License
 https://github.com/dateutil/dateutil
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
 Copyright 2017- Paul Ganssle <paul@ganssle.io>
 Copyright 2017- dateutil contributors (see AUTHORS file)
 
@@ -15555,7 +15555,7 @@ python-discovery
 1.9.10
 MIT
 https://github.com/tox-dev/python-discovery
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_discovery-1.9.10.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_discovery-1.9.10.dist-info/licenses/LICENSE
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the
 "Software"), to deal in the Software without restriction, including
@@ -15582,7 +15582,7 @@ python-dotenv
 1.2.4
 BSD-3-Clause
 https://github.com/theskumar/python-dotenv
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_dotenv-1.2.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_dotenv-1.2.4.dist-info/licenses/LICENSE
 Copyright (c) 2014, Saurabh Kumar (python-dotenv), 2013, Ted Tieken (django-dotenv-rw), 2013, Jacob Kaplan-Moss (django-dotenv)
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -15618,7 +15618,7 @@ python-multipart
 0.0.34
 Apache-2.0
 https://github.com/Kludex/python-multipart
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_multipart-0.0.34.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_multipart-0.0.34.dist-info/licenses/LICENSE.txt
 
                                  Apache License
                            Version 2.0, January 2004
@@ -15829,7 +15829,7 @@ python-slugify
 9.2.0
 MIT
 https://github.com/un33k/python-slugify
-/usr/local/airflow/.local/lib/python3.12/site-packages/python_slugify-9.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/python_slugify-9.2.0.dist-info/licenses/LICENSE
 The MIT License
 
 Copyright (c) Val Neekman @ Neekware Inc. http://neekware.com
@@ -15859,7 +15859,7 @@ pytz
 2026.6
 MIT License
 http://pythonhosted.org/pytz
-/usr/local/airflow/.local/lib/python3.12/site-packages/pytz-2026.6.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/pytz-2026.6.dist-info/LICENSE.txt
 Copyright (c) 2003-2019 Stuart Bishop <stuart@stuartbishop.net>
 
 Permission is hereby granted, free of charge, to any person obtaining a
@@ -15887,7 +15887,7 @@ redis
 6.4.0
 MIT
 https://github.com/redis/redis-py
-/usr/local/airflow/.local/lib/python3.12/site-packages/redis-6.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/redis-6.4.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022-2023, Redis, inc.
@@ -15917,7 +15917,7 @@ redshift_connector
 2.2.0
 BSD License
 https://github.com/aws/amazon-redshift-python-driver
-/usr/local/airflow/.local/lib/python3.12/site-packages/redshift_connector-2.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/redshift_connector-2.2.0.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -16096,13 +16096,13 @@ https://github.com/aws/amazon-redshift-python-driver
 
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/redshift_connector-2.2.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/redshift_connector-2.2.0.dist-info/licenses/NOTICE
 
 referencing
 0.37.0
 MIT
 https://github.com/python-jsonschema/referencing
-/usr/local/airflow/.local/lib/python3.12/site-packages/referencing-0.37.0.dist-info/licenses/COPYING
+/usr/local/airflow/.local/lib/python3.14/site-packages/referencing-0.37.0.dist-info/licenses/COPYING
 Copyright (c) 2022 Julian Berman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16130,7 +16130,7 @@ requests
 2.34.2
 Apache Software License
 https://github.com/psf/requests
-/usr/local/airflow/.local/lib/python3.12/site-packages/requests-2.34.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -16310,13 +16310,13 @@ https://github.com/psf/requests
 Requests
 Copyright 2019 Kenneth Reitz
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/requests-2.34.2.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/requests-2.34.2.dist-info/licenses/NOTICE
 
 requests-toolbelt
 1.0.0
 Apache Software License
 https://toolbelt.readthedocs.io/
-/usr/local/airflow/.local/lib/python3.12/site-packages/requests_toolbelt-1.0.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/requests_toolbelt-1.0.0.dist-info/LICENSE
 Copyright 2014 Ian Cordasco, Cory Benfield
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -16338,7 +16338,7 @@ rich
 15.0.0
 MIT License
 https://github.com/Textualize/rich
-/usr/local/airflow/.local/lib/python3.12/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
 Copyright (c) 2020 Will McGugan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16366,7 +16366,7 @@ rich-argparse
 1.8.0
 MIT
 https://github.com/hamdanal/rich-argparse
-/usr/local/airflow/.local/lib/python3.12/site-packages/rich_argparse-1.8.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/rich_argparse-1.8.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022 Ali Hamdan
@@ -16396,7 +16396,7 @@ rich-toolkit
 0.20.6
 MIT
 UNKNOWN
-/usr/local/airflow/.local/lib/python3.12/site-packages/rich_toolkit-0.20.6.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/rich_toolkit-0.20.6.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2024 Patrick Arminio
@@ -16426,7 +16426,7 @@ rpds-py
 2026.9.1
 MIT
 https://github.com/crate-py/rpds
-/usr/local/airflow/.local/lib/python3.12/site-packages/rpds_py-2026.9.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/rpds_py-2026.9.1.dist-info/licenses/LICENSE
 Copyright (c) 2023 Julian Berman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16454,7 +16454,7 @@ s3transfer
 0.19.3
 Apache Software License
 https://github.com/boto/s3transfer
-/usr/local/airflow/.local/lib/python3.12/site-packages/s3transfer-0.19.3.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/s3transfer-0.19.3.dist-info/LICENSE.txt
 
                                  Apache License
                            Version 2.0, January 2004
@@ -16661,13 +16661,13 @@ https://github.com/boto/s3transfer
 s3transfer
 Copyright 2016 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/s3transfer-0.19.3.dist-info/NOTICE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/s3transfer-0.19.3.dist-info/NOTICE.txt
 
 sagemaker_studio
 1.0.28
 Apache Software License
 https://aws.amazon.com/sagemaker/
-/usr/local/airflow/.local/lib/python3.12/site-packages/sagemaker_studio-1.0.28.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sagemaker_studio-1.0.28.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -16862,13 +16862,13 @@ https://aws.amazon.com/sagemaker/
 
 SageMaker Studio
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
-/usr/local/airflow/.local/lib/python3.12/site-packages/sagemaker_studio-1.0.28.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sagemaker_studio-1.0.28.dist-info/licenses/NOTICE
 
 scramp
 1.4.18
 MIT-0
 https://codeberg.org/tlocke/scramp
-/usr/local/airflow/.local/lib/python3.12/site-packages/scramp-1.4.18.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/scramp-1.4.18.dist-info/licenses/LICENSE
 MIT No Attribution
 
 Copyright The Contributors
@@ -16895,7 +16895,7 @@ setproctitle
 1.3.8
 BSD-3-Clause
 https://github.com/dvarrazzo/py-setproctitle
-/usr/local/airflow/.local/lib/python3.12/site-packages/setproctitle-1.3.8.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/setproctitle-1.3.8.dist-info/licenses/LICENSE
 BSD 3-Clause License
 
 Copyright (c) 2009, Daniele Varrazzo <daniele.varrazzo@gmail.com>
@@ -16931,7 +16931,7 @@ shellingham
 1.5.4
 ISC License (ISCL)
 https://github.com/sarugaku/shellingham
-/usr/local/airflow/.local/lib/python3.12/site-packages/shellingham-1.5.4.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/shellingham-1.5.4.dist-info/LICENSE
 Copyright (c) 2018, Tzu-ping Chung <uranusjr@gmail.com>
 
 Permission to use, copy, modify, and distribute this software for any
@@ -16953,7 +16953,7 @@ six
 1.17.0
 MIT License
 https://github.com/benjaminp/six
-/usr/local/airflow/.local/lib/python3.12/site-packages/six-1.17.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/six-1.17.0.dist-info/LICENSE
 Copyright (c) 2010-2024 Benjamin Peterson
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -16980,7 +16980,7 @@ sniffio
 1.3.1
 Apache Software License; MIT License
 https://github.com/python-trio/sniffio
-/usr/local/airflow/.local/lib/python3.12/site-packages/sniffio-1.3.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sniffio-1.3.1.dist-info/LICENSE
 This software is made available under the terms of *either* of the
 licenses found in LICENSE.APACHE2 or LICENSE.MIT. Contributions to are
 made under the terms of *both* these licenses.
@@ -16992,7 +16992,7 @@ soupsieve
 4.1.4
 MIT
 https://github.com/facelessuser/soupsieve
-/usr/local/airflow/.local/lib/python3.12/site-packages/soupsieve-4.1.4.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/soupsieve-4.1.4.dist-info/licenses/LICENSE.md
 MIT License
 
 Copyright (c) 2018 - 2026 Isaac Muse <isaacmuse@gmail.com>
@@ -17022,7 +17022,7 @@ sqlparse
 0.6.1
 BSD License
 https://github.com/andialbrecht/sqlparse
-/usr/local/airflow/.local/lib/python3.12/site-packages/sqlparse-0.6.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/sqlparse-0.6.1.dist-info/licenses/LICENSE
 Copyright (c) 2016, Andi Albrecht <albrecht.andi@gmail.com>
 All rights reserved.
 
@@ -17056,7 +17056,7 @@ starlette
 1.10.0
 BSD-3-Clause
 https://github.com/Kludex/starlette
-/usr/local/airflow/.local/lib/python3.12/site-packages/starlette-1.10.0.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/starlette-1.10.0.dist-info/licenses/LICENSE.md
 Copyright © 2018, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
 
@@ -17092,7 +17092,7 @@ statsd
 4.0.1
 MIT License
 https://github.com/jsocol/pystatsd
-/usr/local/airflow/.local/lib/python3.12/site-packages/statsd-4.0.1.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/statsd-4.0.1.dist-info/LICENSE
 Copyright (c) 2012, James Socol
 
 Permission is hereby granted, free of charge, to any person obtaining a
@@ -17121,7 +17121,7 @@ structlog
 26.1.0
 MIT OR Apache-2.0
 https://github.com/hynek/structlog/blob/main/CHANGELOG.md
-/usr/local/airflow/.local/lib/python3.12/site-packages/structlog-26.1.0.dist-info/licenses/LICENSE-APACHE
+/usr/local/airflow/.local/lib/python3.14/site-packages/structlog-26.1.0.dist-info/licenses/LICENSE-APACHE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -17303,13 +17303,13 @@ https://github.com/hynek/structlog/blob/main/CHANGELOG.md
 structlog
 Copyright 2013 Hynek Schlawack and the structlog contributors
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/structlog-26.1.0.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/structlog-26.1.0.dist-info/licenses/NOTICE
 
 svcs
 26.2.0
 MIT
 https://github.com/hynek/svcs/blob/main/CHANGELOG.md
-/usr/local/airflow/.local/lib/python3.12/site-packages/svcs-26.2.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/svcs-26.2.0.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2023 Hynek Schlawack and the svcs contributors
@@ -17339,7 +17339,7 @@ tabulate
 0.10.0
 MIT
 https://github.com/astanin/python-tabulate
-/usr/local/airflow/.local/lib/python3.12/site-packages/tabulate-0.10.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/tabulate-0.10.0.dist-info/licenses/LICENSE
 Copyright (c) 2011-2020 Sergey Astanin and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -17368,7 +17368,7 @@ tenacity
 9.1.4
 Apache Software License
 https://github.com/jd/tenacity
-/usr/local/airflow/.local/lib/python3.12/site-packages/tenacity-9.1.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/tenacity-9.1.4.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -17578,7 +17578,7 @@ termcolor
 3.4.0
 MIT
 https://github.com/termcolor/termcolor
-/usr/local/airflow/.local/lib/python3.12/site-packages/termcolor-3.4.0.dist-info/licenses/COPYING.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/termcolor-3.4.0.dist-info/licenses/COPYING.txt
 Copyright (c) 2008-2011 Volvox Development Team
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -17606,7 +17606,7 @@ text-unidecode
 1.3
 Artistic License; GNU General Public License (GPL); GNU General Public License v2 or later (GPLv2+)
 https://github.com/kmike/text-unidecode/
-/usr/local/airflow/.local/lib/python3.12/site-packages/text_unidecode-1.3.dist-info/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/text_unidecode-1.3.dist-info/LICENSE.txt
 text-unidecode is a free software; you can redistribute
 it and/or modify it under the terms of either:
 
@@ -17749,7 +17749,7 @@ tornado
 6.6.2
 Apache Software License
 http://www.tornadoweb.org/
-/usr/local/airflow/.local/lib/python3.12/site-packages/tornado-6.6.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/tornado-6.6.2.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -17960,7 +17960,7 @@ truststore
 0.10.5
 MIT
 https://github.com/sethmlarson/truststore
-/usr/local/airflow/.local/lib/python3.12/site-packages/truststore-0.10.5.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/truststore-0.10.5.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2022 Seth Michael Larson
@@ -17990,7 +17990,7 @@ typer
 0.29.3
 MIT
 https://github.com/fastapi/typer
-/usr/local/airflow/.local/lib/python3.12/site-packages/typer-0.29.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/typer-0.29.3.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2019 Sebastián Ramírez
@@ -18020,7 +18020,7 @@ types-s3transfer
 0.19.3
 MIT
 https://github.com/youtype/types-s3transfer
-/usr/local/airflow/.local/lib/python3.12/site-packages/types_s3transfer-0.19.3.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/types_s3transfer-0.19.3.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022 Vlad Emelianov
@@ -18050,7 +18050,7 @@ typing-inspection
 0.4.5
 MIT
 https://github.com/pydantic/typing-inspection
-/usr/local/airflow/.local/lib/python3.12/site-packages/typing_inspection-0.4.5.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/typing_inspection-0.4.5.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) Pydantic Services Inc. 2025 to present
@@ -18080,7 +18080,7 @@ typing_extensions
 4.16.0
 PSF-2.0
 https://github.com/python/typing_extensions
-/usr/local/airflow/.local/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/typing_extensions-4.16.0.dist-info/licenses/LICENSE
 A. HISTORY OF THE SOFTWARE
 ==========================
 
@@ -18368,7 +18368,7 @@ tzdata
 2026.6
 Apache-2.0
 https://github.com/python/tzdata
-/usr/local/airflow/.local/lib/python3.12/site-packages/tzdata-2026.6.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/tzdata-2026.6.dist-info/licenses/LICENSE
 Apache Software License 2.0
 
 Copyright (c) 2020, Paul Ganssle (Google)
@@ -18393,7 +18393,7 @@ tzlocal
 5.4.5
 MIT
 https://github.com/regebro/tzlocal/blob/master/CHANGES.txt
-/usr/local/airflow/.local/lib/python3.12/site-packages/tzlocal-5.4.5.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/tzlocal-5.4.5.dist-info/licenses/LICENSE.txt
 Copyright 2011-2017 Lennart Regebro
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -18421,7 +18421,7 @@ universal_pathlib
 0.3.11
 MIT
 https://github.com/fsspec/universal_pathlib
-/usr/local/airflow/.local/lib/python3.12/site-packages/universal_pathlib-0.3.11.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/universal_pathlib-0.3.11.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2022, Andrew Fulton
@@ -18451,7 +18451,7 @@ urllib3
 2.8.0
 MIT
 https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
-/usr/local/airflow/.local/lib/python3.12/site-packages/urllib3-2.8.0.dist-info/licenses/LICENSE.txt
+/usr/local/airflow/.local/lib/python3.14/site-packages/urllib3-2.8.0.dist-info/licenses/LICENSE.txt
 MIT License
 
 Copyright (c) 2008-2020 Andrey Petrov and contributors.
@@ -18481,7 +18481,7 @@ uuid6
 2025.0.1
 MIT License
 https://github.com/oittaa/uuid6-python
-/usr/local/airflow/.local/lib/python3.12/site-packages/uuid6-2025.0.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/uuid6-2025.0.1.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2021 oittaa
@@ -18511,7 +18511,7 @@ uvicorn
 0.55.0
 BSD-3-Clause
 https://uvicorn.dev/
-/usr/local/airflow/.local/lib/python3.12/site-packages/uvicorn-0.55.0.dist-info/licenses/LICENSE.md
+/usr/local/airflow/.local/lib/python3.14/site-packages/uvicorn-0.55.0.dist-info/licenses/LICENSE.md
 Copyright © 2017-present, [Encode OSS Ltd](https://www.encode.io/).
 All rights reserved.
 
@@ -18547,7 +18547,7 @@ uvloop
 0.23.0
 Apache Software License; MIT License
 UNKNOWN
-/usr/local/airflow/.local/lib/python3.12/site-packages/uvloop-0.23.0.dist-info/licenses/LICENSE-APACHE
+/usr/local/airflow/.local/lib/python3.14/site-packages/uvloop-0.23.0.dist-info/licenses/LICENSE-APACHE
 Copyright (C) 2016-present the uvloop authors and contributors.
 
                                  Apache License
@@ -18759,7 +18759,7 @@ vine
 5.1.0
 BSD License
 https://github.com/celery/vine
-/usr/local/airflow/.local/lib/python3.12/site-packages/vine-5.1.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/vine-5.1.0.dist-info/LICENSE
 Copyright (c) 2015-2016 Ask Solem & contributors.  All rights reserved.
 
 Vine is licensed under The BSD License (3 Clause, also known as
@@ -18820,7 +18820,7 @@ virtualenv
 21.16.0
 MIT
 https://github.com/pypa/virtualenv
-/usr/local/airflow/.local/lib/python3.12/site-packages/virtualenv-21.16.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/virtualenv-21.16.0.dist-info/licenses/LICENSE
 Copyright (c) 2020-present The virtualenv developers
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -18849,7 +18849,7 @@ watchfiles
 1.3.0
 MIT License
 https://github.com/samuelcolvin/watchfiles
-/usr/local/airflow/.local/lib/python3.12/site-packages/watchfiles-1.3.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/watchfiles-1.3.0.dist-info/licenses/LICENSE
 The MIT License (MIT)
 
 Copyright (c) 2017 to present Samuel Colvin
@@ -18879,7 +18879,7 @@ watchtower
 3.4.0
 Apache Software License
 https://github.com/kislyuk/watchtower
-/usr/local/airflow/.local/lib/python3.12/site-packages/watchtower-3.4.0.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/watchtower-3.4.0.dist-info/licenses/LICENSE
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -19090,7 +19090,7 @@ websockets
 17.4
 BSD-3-Clause
 https://github.com/python-websockets/websockets
-/usr/local/airflow/.local/lib/python3.12/site-packages/websockets-17.4.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/websockets-17.4.dist-info/licenses/LICENSE
 Copyright (c) Aymeric Augustin and contributors
 
 Redistribution and use in source and binary forms, with or without
@@ -19123,7 +19123,7 @@ wirerope
 1.0.0
 BSD License
 https://github.com/youknowone/wirerope
-/usr/local/airflow/.local/lib/python3.12/site-packages/wirerope-1.0.0.dist-info/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/wirerope-1.0.0.dist-info/LICENSE
 Copyright (c) 2016, Jeong YunWon <jeong+wirerope@youknowone.org>
 All rights reserved.
 
@@ -19158,7 +19158,7 @@ wrapt
 2.5.2
 BSD-2-Clause
 https://github.com/GrahamDumpleton/wrapt
-/usr/local/airflow/.local/lib/python3.12/site-packages/wrapt-2.5.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/wrapt-2.5.2.dist-info/licenses/LICENSE
 Copyright (c) 2013-2026, Graham Dumpleton
 All rights reserved.
 
@@ -19191,7 +19191,7 @@ yarl
 1.25.1
 Apache-2.0
 https://github.com/aio-libs/yarl
-/usr/local/airflow/.local/lib/python3.12/site-packages/yarl-1.25.1.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/yarl-1.25.1.dist-info/licenses/LICENSE
 
                                  Apache License
                            Version 2.0, January 2004
@@ -19409,13 +19409,13 @@ https://github.com/aio-libs/yarl
    See the License for the specific language governing permissions and
    limitations under the License.
 
-/usr/local/airflow/.local/lib/python3.12/site-packages/yarl-1.25.1.dist-info/licenses/NOTICE
+/usr/local/airflow/.local/lib/python3.14/site-packages/yarl-1.25.1.dist-info/licenses/NOTICE
 
 zipp
 4.1.2
 MIT
 https://github.com/jaraco/zipp
-/usr/local/airflow/.local/lib/python3.12/site-packages/zipp-4.1.2.dist-info/licenses/LICENSE
+/usr/local/airflow/.local/lib/python3.14/site-packages/zipp-4.1.2.dist-info/licenses/LICENSE
 MIT License
 
 Copyright (c) 2026 <copyright holders>

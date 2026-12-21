@@ -201,7 +201,7 @@ def test_not_utf8(tmp_path: Path) -> None:
     "text, message",
     [
         ("", "--airflow-config is not valid JSON: Expecting value at line 1 column 1"),
-        ('{"AIRFLOW__CORE__X": "1",}', "--airflow-config is not valid JSON: Expecting property name enclosed in double quotes at line 1 column 26"),
+        ('{"AIRFLOW__CORE__X": "1",}', "--airflow-config is not valid JSON: Illegal trailing comma before end of object at line 1 column 25"),
         ('{"AIRFLOW__CORE__X": "\\q' + SECRET + '"}', "--airflow-config is not valid JSON: Invalid \\escape at line 1 column 23"),
         ('{"AIRFLOW__CORE__X": "a\t' + SECRET + '"}', "--airflow-config is not valid JSON: Invalid control character at line 1 column 24"),
     ],

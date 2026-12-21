@@ -27,9 +27,9 @@ jobs:
           # gcc, libcurl-devel: For compiling pycurl (required for our Airflow setup.)
           # gzip: Requiring by actions/checkout@v2 to gunzip the source code.
           # postgresql-devel: Required for our Airflow setup.
-          # python3.11, python3.12 (and -devel): Each image's venv is created with the
-          # Python version that image runs (see create_venvs.py). -devel is required
-          # for building some Python modules, e.g. pycurl.
+          # python3.11, python3.12, python3.14 (and -devel): Each image's venv is created
+          # with the Python version that image runs (see create_venvs.py). -devel is
+          # required for building some Python modules, e.g. pycurl.
           # tar, wget, xz: For downloading and extracting ShellCheck
           dnf update -y
           dnf install -y \
@@ -42,6 +42,8 @@ jobs:
             python3.11-devel \
             python3.12 \
             python3.12-devel \
+            python3.14 \
+            python3.14-devel \
             tar \
             wget \
             xz
