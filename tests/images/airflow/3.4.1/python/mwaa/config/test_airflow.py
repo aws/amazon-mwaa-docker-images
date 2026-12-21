@@ -729,14 +729,47 @@ def test_get_essential_aiflow_execution_api_config():
 # --------------------------------------------
 # Essential Airflow Logging Config Tests 
 # --------------------------------------------
-def test_get_essential_airflow_logging_config():
-    expected_logging_config = {
-        "AIRFLOW__LOGGING__LOGGING_CONFIG_CLASS": "mwaa.logging.config.LOGGING_CONFIG",
-        "AIRFLOW__LOGGING__COLORED_CONSOLE_LOG": "False"
-    }
-    result = _get_essential_airflow_logging_config()
+TASK_LOG_GROUP_ARN = "arn:aws:logs:us-west-2:111122223333:log-group:airflow-env-Task"
+BASE_LOGGING_CONFIG = {
+    "AIRFLOW__LOGGING__LOGGING_CONFIG_CLASS": "mwaa.logging.config.LOGGING_CONFIG",
+    "AIRFLOW__LOGGING__COLORED_CONSOLE_LOG": "False",
+}
+LOG_FOLDERS_CONFIG = {
+    "AIRFLOW__LOGGING__BASE_LOG_FOLDER": "/usr/local/airflow/logs/task",
+    "AIRFLOW__LOGGING__DAG_PROCESSOR_CHILD_PROCESS_LOG_DIRECTORY": "/usr/local/airflow/logs/dag_processor",
+}
+REMOTE_LOGGING_CONFIG = {
+    "AIRFLOW__LOGGING__REMOTE_LOGGING": "True",
+    "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": f"cloudwatch://{TASK_LOG_GROUP_ARN}",
+    "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": "",
+    "AIRFLOW__LOGGING__DELETE_LOCAL_LOGS": "True",
+    "AIRFLOW__AWS__CLOUDWATCH_TASK_HANDLER_JSON_SERIALIZER":
+        "airflow.providers.amazon.aws.log.cloudwatch_task_handler.json_serialize",
+}
 
-    assert result == expected_logging_config
+@pytest.fixture
+def task_logging_env(env_helper):
+    def set_env(arn=TASK_LOG_GROUP_ARN, enabled="true", level=None):
+        env_helper.delete(["MWAA__LOGGING__AIRFLOW_TASK_LOG_GROUP_ARN", "MWAA__LOGGING__AIRFLOW_TASK_LOGS_ENABLED",
+                           "MWAA__LOGGING__AIRFLOW_TASK_LOG_LEVEL"])
+        env_helper.set({k: v for k, v in [("MWAA__LOGGING__AIRFLOW_TASK_LOG_GROUP_ARN", arn),
+                                           ("MWAA__LOGGING__AIRFLOW_TASK_LOGS_ENABLED", enabled),
+                                           ("MWAA__LOGGING__AIRFLOW_TASK_LOG_LEVEL", level)] if v is not None})
+    return set_env
+
+
+def test_get_essential_airflow_logging_config_without_task_log_group(task_logging_env):
+    task_logging_env(arn=None)
+
+    assert _get_essential_airflow_logging_config() == BASE_LOGGING_CONFIG
+
+
+@pytest.mark.parametrize("enabled", ["true", "false", None])
+@pytest.mark.parametrize("level", ["WARNING", None])
+def test_get_essential_airflow_logging_config_sends_task_logs_to_the_task_log_group(task_logging_env, enabled, level):
+    task_logging_env(enabled=enabled, level=level)
+
+    assert _get_essential_airflow_logging_config() == {**BASE_LOGGING_CONFIG, **LOG_FOLDERS_CONFIG, **REMOTE_LOGGING_CONFIG}
 
 # --------------------------------------------
 # Essential Airflow Triggerer Config Tests 
@@ -1139,6 +1172,12 @@ def test_get_opinionated_airflow_config_merges(monkeypatch):
 
     monkeypatch.setattr(
         airflow,
+        "_get_opinionated_airflow_triggerer_config",
+        lambda: {"TRIGGERER": "1"},
+    )
+
+    monkeypatch.setattr(
+        airflow,
         "_get_opinionated_airflow_secrets_config",
         lambda: {"SECRETS": "1"},
     )
@@ -1161,10 +1200,17 @@ def test_get_opinionated_airflow_config_merges(monkeypatch):
         "CORE": "1",
         "API": "1",
         "SCHEDULER": "1",
+        "TRIGGERER": "1",
         "SECRETS": "1",
         "USAGE": "1",
         "DB": "1",
     }
+
+
+def test_opinionated_config_keeps_watcher_lines_out_of_the_scheduler_log_group():
+    from mwaa.config import airflow
+
+    assert airflow.get_opinionated_airflow_config()["AIRFLOW__TRIGGERER__WATCHER_LOG_TO_STDOUT"] == "False"
 
 # ---------------------------------
 # Airflow Version Guard Tests
