@@ -21,7 +21,7 @@ import os
 
 # Airflow copies every public name of this module into the `airflow.settings`
 # namespace. Declaring an empty `__all__` keeps our internals from clobbering
-# Airflow's own globals; we export no policies or settings overrides.
+# Airflow's own globals; only the customer's names are added to it below.
 __all__: list[str] = []
 
 _logger = logging.getLogger(__name__)
@@ -36,7 +36,9 @@ except Exception as e:
 
 # Load ${AIRFLOW_HOME}/dags/airflow_local_settings.py and
 # ${AIRFLOW_HOME}/plugins/airflow_local_settings.py if they exist, so that
-# customer-provided local settings continue to be honoured.
+# customer-provided local settings continue to be honoured. Airflow imports this
+# file instead of theirs, so their cluster policies and settings overrides only
+# take effect if they are exported from here.
 _AIRFLOW_HOME = os.environ.get("AIRFLOW_HOME", "/usr/local/airflow")
 _CUSTOMER_LOCAL_SETTINGS = [
     (
@@ -48,6 +50,7 @@ _CUSTOMER_LOCAL_SETTINGS = [
         os.path.join(_AIRFLOW_HOME, "plugins", "airflow_local_settings.py"),
     ),
 ]
+_customer_exports = {}
 
 for _module_name, _path in _CUSTOMER_LOCAL_SETTINGS:
     if not os.path.exists(_path):
@@ -57,6 +60,14 @@ for _module_name, _path in _CUSTOMER_LOCAL_SETTINGS:
         if _spec and _spec.loader:
             _module = importlib.util.module_from_spec(_spec)
             _spec.loader.exec_module(_module)
+            # The same rule Airflow uses to pick the names it reads.
+            _names = getattr(
+                _module, "__all__", [n for n in vars(_module) if not n.startswith("__")]
+            )
+            _customer_exports.update({n: getattr(_module, n) for n in _names})
     except Exception as e:
         _logger.error(f"Failed to load airflow_local_settings from {_path}: {e}")
         raise
+
+__all__ += _customer_exports
+globals().update(_customer_exports)
