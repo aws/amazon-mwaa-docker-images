@@ -237,7 +237,12 @@ def _create_queue_with_db_lock_mutex():
             e.response.get("Error", {}).get("Message")  # type: ignore
             == "The specified queue does not exist."
         ):
-            response = sqs.create_queue(QueueName=queue_name)  # type: ignore
+            # Without this the queue uses the 30 seconds default, and tasks running
+            # for longer than that are delivered to a worker a second time.
+            response = sqs.create_queue(  # type: ignore
+                QueueName=queue_name,
+                Attributes={"VisibilityTimeout": "43200"},
+            )
             queue_url = response["QueueUrl"]  # type: ignore
             logger.info(f"Queue created: {queue_url}")
         else:
