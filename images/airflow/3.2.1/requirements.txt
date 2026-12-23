@@ -11,6 +11,7 @@ apache-airflow[celery,statsd]==3.2.1
 # NOTE: We don't specify the version here since the constraints file take care
 # of this, making it easier to port the code to other versions.
 apache-airflow-providers-amazon[aiobotocore]
+apache-airflow-providers-openlineage
 celery[sqs]
 psycopg2
 pycurl

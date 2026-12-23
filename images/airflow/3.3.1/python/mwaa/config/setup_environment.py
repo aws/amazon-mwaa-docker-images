@@ -20,6 +20,7 @@ from mwaa.config.airflow import (
     get_opinionated_airflow_config,
     get_user_airflow_config
 )
+from mwaa.config.openlineage import get_default_openlineage_config
 from mwaa.logging.config import MWAA_LOGGERS
 from mwaa.config.environ import get_essential_environ, get_opinionated_environ
 from mwaa.subprocess.subprocess import Subprocess
@@ -279,12 +280,20 @@ def setup_environment_variables(command: str, executor_type: str) -> Dict:
             **mwaa_essential_airflow_config,
         },
     )
+    mwaa_openlineage_config = get_default_openlineage_config(
+        command=command,
+        environ=os.environ,
+        startup_script_environ=startup_script_environ,
+        user_airflow_config=user_airflow_config,
+    )
     environ = {
         **os.environ,
         # Custom configuration and environment variables that we think are good, but
         # allow the user to override.
         **mwaa_opinionated_airflow_config,
         **mwaa_opinionated_airflow_environ,
+        # Service-owned OpenLineage defaults. Customer settings below take priority.
+        **mwaa_openlineage_config,
         # What the user defined in the startup script.
         **startup_script_environ,
         # What the user passed via Airflow config secrets (specified by the
