@@ -147,7 +147,10 @@ def test_create_new_queue(mock_environ, mock_db_utils, mock_boto3_client):
 
         create_queue()
 
-        mock_sqs.create_queue.assert_called_once_with(QueueName='test-queue')
+        mock_sqs.create_queue.assert_called_once_with(
+            QueueName='test-queue',
+            Attributes={'VisibilityTimeout': '43200'},
+        )
 
 
 
