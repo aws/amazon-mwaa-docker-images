@@ -1,3 +1,4 @@
+import pluggy
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -408,6 +409,50 @@ def test_customer_settings_in_plugins_are_executed(tmp_path):
     _exec_local_settings(str(tmp_path))
 
     assert marker.exists(), "plugins/airflow_local_settings.py was not executed"
+
+
+@pytest.mark.parametrize("subdir", ["dags", "plugins"])
+def test_customer_policies_are_registered(tmp_path, subdir):
+    """Airflow must find the customer's policies and settings on our module."""
+    from airflow import policies
+
+    _write_customer_file(
+        str(tmp_path),
+        subdir,
+        "DASHBOARD_UIALERTS = ['hello']\n"
+        "def dag_policy(dag):\n"
+        "    dag.append('checked')\n",
+    )
+
+    module = _exec_local_settings(str(tmp_path))
+
+    assert set(module.__all__) == {"DASHBOARD_UIALERTS", "dag_policy"}
+    assert module.DASHBOARD_UIALERTS == ["hello"]
+    pm = pluggy.PluginManager(policies.local_settings_hookspec.project_name)
+    pm.add_hookspecs(policies)
+    policies.make_plugin_from_local_settings(pm, module, set(module.__all__))
+    dag = []
+    pm.hook.dag_policy(dag=dag)
+    assert dag == ["checked"]
+
+
+def test_customer_dunder_all_is_respected(tmp_path):
+    """Names the customer leaves out of __all__ stay out of airflow.settings."""
+    _write_customer_file(
+        str(tmp_path),
+        "plugins",
+        "__all__ = ['task_policy']\n"
+        "def task_policy(task):\n"
+        "    pass\n"
+        "def helper():\n"
+        "    pass\n",
+    )
+
+    module = _exec_local_settings(str(tmp_path))
+
+    assert module.__all__ == ["task_policy"]
+    assert callable(module.task_policy)
+    assert not hasattr(module, "helper")
 
 
 def test_broken_customer_settings_propagate(tmp_path):
